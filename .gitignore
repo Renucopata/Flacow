@@ -1,0 +1,8 @@
+node_modules
+dist
+.data
+.env
+public/icons
+*.log
+.playwright-mcp
+.vercel

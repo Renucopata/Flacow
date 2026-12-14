@@ -1,0 +1,3 @@
+/* Fonts are bundled with the app, so they work offline and no request leaves for a font service.
+   To change: npm i @fontsource-variable/<name>, swap this import, and update `fonts` in brand.ts. */
+@import '@fontsource-variable/archivo/wdth.css';

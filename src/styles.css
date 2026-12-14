@@ -1,0 +1,134 @@
+@import '../brand/fonts.css';
+@import 'tailwindcss';
+
+/* Every value comes from /brand/brand.ts. Change the look there, not here. */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-muted: var(--brand-muted);
+  --color-line: var(--brand-line);
+  --color-ink: var(--brand-ink);
+  --color-ink-soft: var(--brand-ink-soft);
+  --color-hero: var(--brand-hero);
+  --color-on-hero: var(--brand-on-hero);
+  --color-on-hero-soft: var(--brand-on-hero-soft);
+  --color-hero-track: var(--brand-hero-track);
+  --color-primary: var(--brand-primary);
+  --color-on-primary: var(--brand-on-primary);
+  --color-success: var(--brand-success);
+  --color-success-soft: var(--brand-success-soft);
+  --color-on-success: var(--brand-on-success);
+  --color-danger: var(--brand-danger);
+  --color-danger-soft: var(--brand-danger-soft);
+  --color-protein: var(--brand-protein);
+  --color-carbs: var(--brand-carbs);
+  --color-fat: var(--brand-fat);
+  --color-logo: var(--brand-logo-background);
+  --color-transparent: transparent;
+
+  --radius-*: initial;
+  --radius-sm: var(--brand-radius-small);
+  --radius-md: var(--brand-radius-medium);
+  --radius-lg: var(--brand-radius-large);
+  --radius-full: 999px;
+
+  --font-sans: var(--brand-font-body);
+}
+
+@utility display {
+  font-family: var(--brand-font-display);
+  font-stretch: var(--brand-display-stretch);
+  font-weight: var(--brand-display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+@layer base {
+  html {
+    background: var(--brand-hero);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    color: var(--brand-ink);
+    font-size: 1rem;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  /* A phone app. On a computer it stays phone-shaped in the middle. */
+  #root {
+    max-width: 30rem;
+    min-height: 100dvh;
+    margin-inline: auto;
+    background: var(--brand-background);
+  }
+  button, a, label, input, textarea, select {
+    touch-action: manipulation;
+  }
+  button, label, summary {
+    cursor: pointer;
+    user-select: none;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand-carbs);
+    outline-offset: 2px;
+  }
+  .on-hero :focus-visible {
+    outline-color: var(--brand-primary);
+  }
+  ::selection {
+    background: var(--brand-primary);
+    color: var(--brand-on-primary);
+  }
+}
+
+/* Bottom sheet, on top of the browser's own <dialog> */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 90dvh;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--brand-surface);
+  border-radius: var(--brand-radius-large) var(--brand-radius-large) 0 0;
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+.sheet::backdrop {
+  background: color-mix(in srgb, var(--brand-ink) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .sheet[open]::backdrop {
+    animation: fade-in 0.2s;
+  }
+  .plate-in {
+    animation: plate-in 0.38s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  .toast-in {
+    animation: toast-in 0.22s ease-out;
+  }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes plate-in {
+  from { transform: translateX(60px); opacity: 0; }
+}
+@keyframes toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+}
