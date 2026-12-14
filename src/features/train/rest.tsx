@@ -37,11 +37,11 @@ export function RestTimer({ rest }: { rest: NonNullable<ActiveWorkout['rest']> }
         <div className="h-full bg-primary transition-[width] duration-1000 ease-linear" style={{ width: `${Math.max(0, Math.min(1, left / rest.seconds)) * 100}%` }} />
       </div>
       <div className="flex items-center justify-between gap-2 px-5 py-3">
-        <p role="timer" aria-label="Rest" className="display text-3xl tabular-nums">{over ? 'Go' : formatDuration(Math.ceil(left))}</p>
+        <p role="timer" aria-label="Descanso" className="display text-3xl tabular-nums">{over ? '¡Dale!' : formatDuration(Math.ceil(left))}</p>
         <div className="flex gap-1.5">
-          <button type="button" className={small} aria-label="15 seconds less" onClick={() => shift(-15)}>−15</button>
-          <button type="button" className={small} aria-label="15 seconds more" onClick={() => shift(15)}>+15</button>
-          <button type="button" className={small} onClick={() => setRest(null)}>Skip</button>
+          <button type="button" className={small} aria-label="15 segundos menos" onClick={() => shift(-15)}>−15</button>
+          <button type="button" className={small} aria-label="15 segundos más" onClick={() => shift(15)}>+15</button>
+          <button type="button" className={small} onClick={() => setRest(null)}>Saltar</button>
         </div>
       </div>
     </div>
@@ -52,15 +52,15 @@ const choices = [0, 30, 45, 60, 90, 120, 150, 180, 240, 300];
 
 export function RestSheet({ seconds, onChange, onClose }: { seconds: number; onChange: (seconds: number) => void; onClose: () => void }) {
   return (
-    <Sheet title="Rest between sets" onClose={onClose}>
-      <p className="mb-4 text-ink-soft">The timer starts when you tick a set.</p>
+    <Sheet title="Descanso entre series" onClose={onClose}>
+      <p className="mb-4 text-ink-soft">El tiempo empieza cuando marcas una serie.</p>
       <div className="grid grid-cols-3 gap-2">
         {choices.map((s) => (
           <button
             key={s} type="button" aria-pressed={s === seconds} onClick={() => onChange(s)}
             className="min-h-13 rounded-full bg-muted text-lg font-semibold tabular-nums aria-pressed:bg-ink aria-pressed:text-surface"
           >
-            {s ? formatDuration(s) : 'Off'}
+            {s ? formatDuration(s) : 'No'}
           </button>
         ))}
       </div>

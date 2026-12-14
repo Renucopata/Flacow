@@ -5,9 +5,9 @@ import { useActive } from './lib/local.ts';
 
 /** The main areas of the app. A new one needs a line here and a <Route> in app.tsx. */
 export const tabs = [
-  { to: '/', label: 'Train', icon: Dumbbell },
-  { to: '/food', label: 'Food', icon: Salad },
-  { to: '/you', label: 'You', icon: UserRound },
+  { to: '/', label: 'Entrenar', icon: Dumbbell },
+  { to: '/food', label: 'Comida', icon: Salad },
+  { to: '/you', label: 'Perfil', icon: UserRound },
 ];
 
 export function TabBar() {
@@ -24,7 +24,7 @@ export function TabBar() {
             <span className="shrink-0 text-primary tabular-nums"><Elapsed since={active.startedAt} /></span>
           </NavLink>
         )}
-        <nav aria-label="Main" className="flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+        <nav aria-label="Principal" className="flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
           {tabs.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end className="group flex min-h-17 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold text-ink-soft aria-[current=page]:text-ink">
               <span className="grid h-8 w-14 place-items-center rounded-full group-aria-[current=page]:bg-ink group-aria-[current=page]:text-surface"><Icon size={22} /></span>

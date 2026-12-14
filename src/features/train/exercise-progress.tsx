@@ -14,7 +14,7 @@ export function ExerciseList() {
   const { exerciseById } = useLibrary();
   const done = Object.entries(last).sort(([, a], [, b]) => b.finishedAt.localeCompare(a.finishedAt));
   return (
-    <SubScreen title="Progress">
+    <SubScreen title="Progreso">
       <ul className="divide-y divide-line">
         {done.map(([id, { finishedAt }]) => (
           <li key={id}>
@@ -28,7 +28,7 @@ export function ExerciseList() {
           </li>
         ))}
       </ul>
-      {!done.length && <p className="text-ink-soft">Finish a workout and your exercises show up here.</p>}
+      {!done.length && <p className="text-ink-soft">Termina un entrenamiento y tus ejercicios aparecen aquí.</p>}
     </SubScreen>
   );
 }
@@ -47,7 +47,7 @@ export function ExerciseProgress() {
     return [...waiting, ...saved].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
   }, [data, pending, id]);
 
-  if (!exercise) return <SubScreen title="Exercise" back="/exercises"><Loading /></SubScreen>;
+  if (!exercise) return <SubScreen title="Ejercicio" back="/exercises"><Loading /></SubScreen>;
 
   const metric = progressMetric(exercise, units);
   const points = history
@@ -61,23 +61,23 @@ export function ExerciseProgress() {
       header={best > 0 && (
         <p className="mt-3">
           <span className="display block text-4xl">{metric.format(best)}</span>
-          <span className="text-on-hero-soft">Your best</span>
+          <span className="text-on-hero-soft">Tu mejor marca</span>
         </p>
       )}
     >
       {error && !history.length && <ErrorText>{error.message}</ErrorText>}
       {!data && !error && !history.length && <Loading />}
-      {data && !history.length && <p className="text-ink-soft">Nothing logged yet. Add {exercise.name} to a workout to start the chart.</p>}
+      {data && !history.length && <p className="text-ink-soft">Todavía sin registros. Agrega {exercise.name} a un entrenamiento para empezar el gráfico.</p>}
 
       {points.length > 1 && (
         <>
           <SectionTitle>{metric.label}</SectionTitle>
-          <ProgressChart label={`${metric.label} for ${exercise.name}`} points={points} format={metric.format} duration={exercise.kind === 'duration'} />
+          <ProgressChart label={`${metric.label}, ${exercise.name}`} points={points} format={metric.format} duration={exercise.kind === 'duration'} />
         </>
       )}
       {history.length > 0 && (
         <>
-          <SectionTitle>History</SectionTitle>
+          <SectionTitle>Historial</SectionTitle>
           <ul className="divide-y divide-line">
             {history.map((h, i) => (
               <li key={`${h.workoutId}-${i}`}>

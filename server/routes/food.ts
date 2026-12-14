@@ -20,7 +20,7 @@ export function foodRoutes(db: Db) {
     const saved = await db.insert(food).values({ ...input, userId: c.var.userId })
       .onConflictDoUpdate({ target: food.id, set: fields, setWhere: eq(food.userId, c.var.userId) })
       .returning({ id: food.id });
-    if (!saved.length) throw new HttpError(404, 'Not found');
+    if (!saved.length) throw new HttpError(404, 'No encontrado');
     return c.json({ ok: true });
   });
 
@@ -31,7 +31,7 @@ export function foodRoutes(db: Db) {
 
   app.get('/food-log', async (c) => {
     const day = z.iso.date().safeParse(c.req.query('day'));
-    if (!day.success) throw new HttpError(400, 'Pass a day like 2026-01-31');
+    if (!day.success) throw new HttpError(400, 'Indica un día como 2026-01-31');
     const entries: FoodEntry[] = await db.select(entryColumns).from(foodEntry)
       .where(and(eq(foodEntry.userId, c.var.userId), eq(foodEntry.day, day.data))).orderBy(asc(foodEntry.createdAt));
     return c.json(entries);
@@ -63,7 +63,7 @@ export function foodRoutes(db: Db) {
     const saved = await db.insert(foodEntry).values({ ...input, userId: c.var.userId })
       .onConflictDoUpdate({ target: foodEntry.id, set: fields, setWhere: eq(foodEntry.userId, c.var.userId) })
       .returning({ id: foodEntry.id });
-    if (!saved.length) throw new HttpError(404, 'Not found');
+    if (!saved.length) throw new HttpError(404, 'No encontrado');
     return c.json({ ok: true });
   });
 

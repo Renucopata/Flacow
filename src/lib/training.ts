@@ -30,11 +30,11 @@ export function newExercise(exercise: Pick<Exercise, 'id' | 'kind'>, sets?: numb
 
 export function startWorkout(now: Date, routine?: Routine): ActiveWorkout {
   const hour = now.getHours();
-  const part = hour < 5 ? 'Night' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+  const part = hour < 5 ? 'noche' : hour < 12 ? 'mañana' : hour < 19 ? 'tarde' : 'noche';
   return {
     id: uuid(),
     routineId: routine?.id ?? null,
-    name: routine?.name ?? `${part} workout`,
+    name: routine?.name ?? `Entrenamiento de la ${part}`,
     note: '',
     startedAt: now.toISOString(),
     finishedAt: null,
@@ -70,7 +70,7 @@ export function finishWorkout(active: ActiveWorkout, now: Date): Workout | null 
   return {
     id: active.id,
     routineId: active.routineId,
-    name: active.name.trim() || 'Workout',
+    name: active.name.trim() || 'Entrenamiento',
     note: active.note,
     startedAt: active.startedAt,
     // The clock may have been moved back since the start
@@ -83,7 +83,7 @@ export function finishWorkout(active: ActiveWorkout, now: Date): Workout | null 
 export function routineFrom(active: ActiveWorkout, position: number): Routine {
   return {
     id: uuid(),
-    name: active.name.trim() || 'Workout',
+    name: active.name.trim() || 'Entrenamiento',
     position,
     exercises: active.exercises
       .map((e) => ({ exerciseId: e.exerciseId, sets: Math.min(20, e.sets.filter((s) => s.done).length), restSeconds: e.restSeconds, note: '' }))
@@ -144,7 +144,7 @@ export function describeSet(set: Values, exercise: Pick<Exercise, 'kind' | 'inMe
       const unit = distanceUnit(exercise, units);
       const distance = set.distanceM === null ? null : `${formatNumber(metresToUnit(set.distanceM, unit), 2)} ${unit}`;
       const time = set.durationS === null ? null : formatDuration(set.durationS);
-      return distance && time ? `${distance} in ${time}` : distance ?? time ?? '';
+      return distance && time ? `${distance} en ${time}` : distance ?? time ?? '';
     }
   }
 }
@@ -155,17 +155,17 @@ export function progressMetric(exercise: Pick<Exercise, 'kind' | 'inMetres'>, un
   switch (exercise.kind) {
     case 'weight_reps':
       return {
-        label: 'Heaviest set', of: max((s) => (s.weightKg === null ? 0 : kgToUnit(s.weightKg, units.weightUnit))),
+        label: 'Serie más pesada', of: max((s) => (s.weightKg === null ? 0 : kgToUnit(s.weightKg, units.weightUnit))),
         format: (n: number) => `${formatNumber(n, 2)} ${units.weightUnit}`,
       };
     case 'reps':
-      return { label: 'Most reps in a set', of: max((s) => s.reps ?? 0), format: (n: number) => formatNumber(n) };
+      return { label: 'Más reps en una serie', of: max((s) => s.reps ?? 0), format: (n: number) => formatNumber(n) };
     case 'duration':
-      return { label: 'Longest set', of: max((s) => s.durationS ?? 0), format: formatDuration };
+      return { label: 'Serie más larga', of: max((s) => s.durationS ?? 0), format: formatDuration };
     case 'distance_duration': {
       const unit = distanceUnit(exercise, units);
       return {
-        label: 'Distance per workout',
+        label: 'Distancia por entrenamiento',
         of: (sets: WorkoutSet[]) => metresToUnit(sets.reduce((sum, s) => sum + (s.distanceM ?? 0), 0), unit),
         format: (n: number) => `${formatNumber(n, 2)} ${unit}`,
       };

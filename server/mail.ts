@@ -22,12 +22,12 @@ export function createSendCode(config: Config): SendCode {
     await transport.sendMail({
       from: config.mailFrom,
       to: email,
-      subject: `${code} is your ${brand.name} code`,
-      text: `Your ${brand.name} sign-in code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, ignore this email.`,
+      subject: `${code} es tu código de ${brand.name}`,
+      text: `Tu código para entrar en ${brand.name} es ${code}\n\nSirve durante 10 minutos. Si no lo pediste, ignora este correo.`,
       html: `<div style="font-family:system-ui,sans-serif;color:${colors.ink};max-width:420px;margin:0 auto;padding:24px">
-        <p style="font-size:16px;margin:0 0 16px">Your ${brand.name} sign-in code:</p>
+        <p style="font-size:16px;margin:0 0 16px">Tu código para entrar en ${brand.name}:</p>
         <p style="font-size:36px;font-weight:800;letter-spacing:6px;background:${colors.primary};color:${colors.onPrimary};border-radius:16px;padding:20px;text-align:center;margin:0 0 16px">${code}</p>
-        <p style="font-size:14px;color:${colors.inkSoft};margin:0">It works for 10 minutes. If you did not ask for it, ignore this email.</p>
+        <p style="font-size:14px;color:${colors.inkSoft};margin:0">Sirve durante 10 minutos. Si no lo pediste, ignora este correo.</p>
       </div>`,
     });
   };

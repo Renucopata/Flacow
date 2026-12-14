@@ -10,8 +10,9 @@
  */
 export const brand = {
   name: 'Flacow',
-  tagline: 'Every set. Every meal.',
-  description: 'Track your workouts and your food.',
+  // \n starts a new line
+  tagline: 'Cada serie.\nCada comida.',
+  description: 'Registra tus entrenamientos y tu comida.',
 
   colors: {
     /** Page background */

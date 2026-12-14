@@ -29,11 +29,11 @@ export function FinishSheet({ workout, onClose }: { workout: ActiveWorkout; onCl
 
   if (discarding) {
     return (
-      <Sheet title={correcting ? 'Drop your changes?' : 'Discard this workout?'} onClose={() => setDiscarding(false)}>
-        <p className="mb-5 text-ink-soft">{correcting ? 'The workout stays as it was.' : 'Everything you logged in it will be lost.'}</p>
+      <Sheet title={correcting ? '¿Descartar los cambios?' : '¿Descartar este entrenamiento?'} onClose={() => setDiscarding(false)}>
+        <p className="mb-5 text-ink-soft">{correcting ? 'El entrenamiento queda como estaba.' : 'Se pierde todo lo que registraste en él.'}</p>
         <div className="grid gap-2.5">
-          <Button look="danger" onClick={discard}>{correcting ? 'Drop changes' : 'Discard workout'}</Button>
-          <Button look="quiet" onClick={() => setDiscarding(false)}>Keep going</Button>
+          <Button look="danger" onClick={discard}>{correcting ? 'Descartar cambios' : 'Descartar entrenamiento'}</Button>
+          <Button look="quiet" onClick={() => setDiscarding(false)}>Seguir</Button>
         </div>
       </Sheet>
     );
@@ -41,11 +41,11 @@ export function FinishSheet({ workout, onClose }: { workout: ActiveWorkout; onCl
 
   if (!result) {
     return (
-      <Sheet title="No sets ticked yet" onClose={onClose}>
-        <p className="mb-5 text-ink-soft">Tick the circle next to each set you did, then finish.</p>
+      <Sheet title="Aún no marcaste series" onClose={onClose}>
+        <p className="mb-5 text-ink-soft">Marca el círculo de cada serie que hiciste y luego termina.</p>
         <div className="grid gap-2.5">
-          <Button look="ink" onClick={onClose}>Back to the workout</Button>
-          <Button look="danger" onClick={() => setDiscarding(true)}>{correcting ? 'Drop changes' : 'Discard workout'}</Button>
+          <Button look="ink" onClick={onClose}>Volver al entrenamiento</Button>
+          <Button look="danger" onClick={() => setDiscarding(true)}>{correcting ? 'Descartar cambios' : 'Descartar entrenamiento'}</Button>
         </div>
       </Sheet>
     );
@@ -55,10 +55,10 @@ export function FinishSheet({ workout, onClose }: { workout: ActiveWorkout; onCl
     enqueue({ kind: 'workout', data: result });
     if (asRoutine) {
       const position = Math.max(-1, ...(routines ?? []).map((r) => r.position)) + 1;
-      saveRoutine(routineFrom(named, position)).catch(() => toast('The workout is safe, but the routine could not be saved. Create it from the Train screen.'));
+      saveRoutine(routineFrom(named, position)).catch(() => toast('El entrenamiento está guardado, pero la rutina no. Créala desde Entrenar.'));
     }
     setActive(null);
-    toast(navigator.onLine ? 'Workout saved' : 'Saved on this phone. It uploads when you have signal.');
+    toast(navigator.onLine ? 'Entrenamiento guardado' : 'Guardado en este teléfono. Se sube cuando tengas señal.');
     void navigate(`/workouts/${result.id}`, { replace: true });
   };
 
@@ -66,26 +66,26 @@ export function FinishSheet({ workout, onClose }: { workout: ActiveWorkout; onCl
   const sets = countSets(result);
 
   return (
-    <Sheet title={correcting ? 'Save changes' : 'Finish workout'} onClose={onClose}>
+    <Sheet title={correcting ? 'Guardar cambios' : 'Terminar entrenamiento'} onClose={onClose}>
       <p className="text-lg">
-        {sets} {sets === 1 ? 'set' : 'sets'} in {formatMinutes(secondsOf(result))}{volume > 0 && `, ${formatNumber(volume)} ${weightUnit} lifted`}.
+        {sets} {sets === 1 ? 'serie' : 'series'} en {formatMinutes(secondsOf(result))}{volume > 0 && `, ${formatNumber(volume)} ${weightUnit} levantados`}.
       </p>
       {unticked > 0 && (
         <p className="mt-3 rounded-sm bg-danger-soft px-4 py-3">
-          {unticked === 1 ? '1 set has numbers but is not ticked. It' : `${unticked} sets have numbers but are not ticked. They`} will not be saved.
+          {unticked === 1 ? 'Hay 1 serie con números sin marcar. No se guardará.' : `Hay ${unticked} series con números sin marcar. No se guardarán.`}
         </p>
       )}
       <div className="mt-5 grid gap-4">
-        <TextField label="Name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField label="Note" maxLength={500} placeholder="Optional" value={note} onChange={(e) => setNote(e.target.value)} />
+        <TextField label="Nombre" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField label="Nota" maxLength={500} placeholder="Opcional" value={note} onChange={(e) => setNote(e.target.value)} />
         {!workout.routineId && !correcting && (
           <label className="flex min-h-11 items-center gap-3 font-semibold">
             <input type="checkbox" checked={asRoutine} onChange={(e) => setAsRoutine(e.target.checked)} className="size-6 accent-ink" />
-            Keep it as a routine to repeat
+            Guardarlo como rutina para repetirlo
           </label>
         )}
-        <Button onClick={save}>{correcting ? 'Save changes' : 'Save workout'}</Button>
-        <Button look="plain" size="small" onClick={() => setDiscarding(true)}>{correcting ? 'Drop changes' : 'Discard workout'}</Button>
+        <Button onClick={save}>{correcting ? 'Guardar cambios' : 'Guardar entrenamiento'}</Button>
+        <Button look="plain" size="small" onClick={() => setDiscarding(true)}>{correcting ? 'Descartar cambios' : 'Descartar entrenamiento'}</Button>
       </div>
     </Sheet>
   );

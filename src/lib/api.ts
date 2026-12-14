@@ -9,9 +9,17 @@ export class ApiError extends Error {
 /** The request never reached the server. */
 export class OfflineError extends Error {
   constructor() {
-    super('No connection. Check your signal and try again.');
+    super('Sin conexión. Revisa tu señal e inténtalo de nuevo.');
   }
 }
+
+/** Better Auth answers in English with a code. */
+const signInErrors: Record<string, string> = {
+  INVALID_OTP: 'El código no es correcto. Revísalo e inténtalo de nuevo.',
+  OTP_EXPIRED: 'El código ya venció. Pide uno nuevo.',
+  TOO_MANY_ATTEMPTS: 'Demasiados intentos con este código. Pide uno nuevo.',
+  INVALID_EMAIL: 'Ese correo no parece válido. Revísalo.',
+};
 
 export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -27,7 +35,7 @@ export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT' | 'DELETE'
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ApiError(response.status, data?.error ?? data?.message ?? 'Something went wrong. Try again.');
+    throw new ApiError(response.status, data?.error ?? signInErrors[data?.code] ?? (response.status === 429 ? 'Demasiados intentos. Espera un minuto.' : 'Algo salió mal. Inténtalo de nuevo.'));
   }
   return data as T;
 }

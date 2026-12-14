@@ -14,18 +14,18 @@ export function QuickAdd({ where, onClose }: { where: Pick<FoodEntry, 'day' | 'm
   const [name, setName] = useState('');
   const [draft, setDraft] = useState(emptyDraft);
   return (
-    <Sheet title="Just calories" onClose={onClose}>
+    <Sheet title="Solo calorías" onClose={onClose}>
       <div className="grid gap-5">
         <NutritionFields value={draft} onChange={setDraft} />
-        <TextField label="Name" placeholder="Optional" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField label="Nombre" placeholder="Opcional" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         <Button
           disabled={draft.kcal === null}
           onClick={() => {
-            logFood({ id: uuid(), ...where, foodId: null, name: name.trim() || 'Quick entry', grams: null, ...toNutrition(draft) });
+            logFood({ id: uuid(), ...where, foodId: null, name: name.trim() || 'Registro rápido', grams: null, ...toNutrition(draft) });
             onClose();
           }}
         >
-          Add to {mealNames[where.meal].toLowerCase()}
+          Agregar a {mealNames[where.meal].toLowerCase()}
         </Button>
       </div>
     </Sheet>
@@ -45,10 +45,10 @@ export function FoodForm({ name: initial, onClose, onSaved }: { name: string; on
     const label = toNutrition(draft);
     const food = {
       id: uuid(), name: name.trim(), ...per100(label, grams!),
-      servingName: grams === 100 ? null : 'serving', servingGrams: grams === 100 ? null : grams,
+      servingName: grams === 100 ? null : 'porción', servingGrams: grams === 100 ? null : grams,
     };
     if (food.kcal > 950) {
-      setError(`That is ${Math.round(food.kcal)} kcal per 100 g, more than pure fat. Check the grams.`);
+      setError(`Son ${Math.round(food.kcal)} kcal por 100 g, más que la grasa pura. Revisa los gramos.`);
       return;
     }
     setBusy(true);
@@ -63,16 +63,16 @@ export function FoodForm({ name: initial, onClose, onSaved }: { name: string; on
   }
 
   return (
-    <Sheet title="Create a food" onClose={onClose}>
+    <Sheet title="Crear alimento" onClose={onClose}>
       <div className="grid gap-5">
-        <TextField label="Name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField label="Nombre" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         <div>
-          <label htmlFor={id} className="mb-1.5 block font-semibold">The label is for how many grams?</label>
+          <label htmlFor={id} className="mb-1.5 block font-semibold">¿Para cuántos gramos son los datos de la etiqueta?</label>
           <NumberField id={id} value={grams} max={5000} onChange={setGrams} className={`${inputClass} text-lg!`} />
         </div>
         <NutritionFields value={draft} onChange={setDraft} />
         {error && <ErrorText>{error}</ErrorText>}
-        <Button disabled={busy || !name.trim() || !grams || draft.kcal === null} onClick={() => void save()}>Save food</Button>
+        <Button disabled={busy || !name.trim() || !grams || draft.kcal === null} onClick={() => void save()}>Guardar alimento</Button>
       </div>
     </Sheet>
   );

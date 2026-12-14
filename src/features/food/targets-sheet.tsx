@@ -22,7 +22,7 @@ export function TargetsSheet({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       await saveProfile({ ...profile, kcalTarget: draft.kcal, proteinTarget: draft.protein, carbsTarget: draft.carbs, fatTarget: draft.fat });
-      toast('Daily target saved');
+      toast('Objetivo diario guardado');
       onClose();
     } catch (error) {
       toastError(error);
@@ -31,17 +31,17 @@ export function TargetsSheet({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Sheet title="Daily target" onClose={onClose}>
-      <p className="mb-5 text-ink-soft">Fill in what you follow and leave the rest empty.</p>
+    <Sheet title="Objetivo diario" onClose={onClose}>
+      <p className="mb-5 text-ink-soft">Completa lo que sigues y deja vacío lo demás.</p>
       <NutritionFields whole value={draft} onChange={setDraft} />
-      {tooLow && <p role="alert" className="mt-4 text-danger">Calories must be at least 500.</p>}
+      {tooLow && <p role="alert" className="mt-4 text-danger">Las calorías deben ser al menos 500.</p>}
       {allMacros && fromMacros > 0 && Math.abs(fromMacros - (draft.kcal ?? 0)) > 50 && (
         <p className="mt-4 text-ink-soft">
-          These macros add up to {formatNumber(fromMacros)} kcal.{' '}
-          <button type="button" className="min-h-11 font-semibold text-ink underline underline-offset-4" onClick={() => setDraft({ ...draft, kcal: fromMacros })}>Use that</button>
+          Estos macros suman {formatNumber(fromMacros)} kcal.{' '}
+          <button type="button" className="min-h-11 font-semibold text-ink underline underline-offset-4" onClick={() => setDraft({ ...draft, kcal: fromMacros })}>Usar ese total</button>
         </p>
       )}
-      <Button className="mt-6 w-full" disabled={busy || tooLow} onClick={() => void save()}>Save target</Button>
+      <Button className="mt-6 w-full" disabled={busy || tooLow} onClick={() => void save()}>Guardar objetivo</Button>
     </Sheet>
   );
 }

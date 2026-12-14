@@ -57,7 +57,7 @@ export function SignIn() {
     <div className="on-hero flex min-h-dvh flex-col bg-hero text-on-hero">
       <div className="flex flex-1 flex-col justify-center px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8">
         <Logo size={64} />
-        <h1 className="display mt-6 text-[2.75rem] text-balance">{step === 'email' ? brand.tagline : 'Check your email'}</h1>
+        <h1 className="display mt-6 text-[min(2.75rem,10.5vw)] text-balance whitespace-pre-line">{step === 'email' ? brand.tagline : 'Revisa tu correo'}</h1>
         {step === 'email' && (
           <div className="mt-7">
             <LoadBar
@@ -69,22 +69,22 @@ export function SignIn() {
             />
           </div>
         )}
-        {step === 'code' && <p className="mt-4 text-lg text-on-hero-soft">We sent a 6-digit code to <span className="block font-semibold wrap-anywhere text-on-hero">{email.trim()}</span></p>}
+        {step === 'code' && <p className="mt-4 text-lg text-on-hero-soft">Enviamos un código de 6 dígitos a <span className="block font-semibold wrap-anywhere text-on-hero">{email.trim()}</span></p>}
       </div>
 
       <form onSubmit={submit} className="rounded-t-lg bg-background px-6 pt-7 pb-[calc(2rem+env(safe-area-inset-bottom))] text-ink">
         {step === 'email' ? (
           <>
-            <label htmlFor="email" className="mb-1.5 block font-semibold">Your email</label>
+            <label htmlFor="email" className="mb-1.5 block font-semibold">Tu correo</label>
             <input
               id="email" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false}
               value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} min-h-14 text-lg`}
             />
-            <p className="mt-2 text-ink-soft">No password. We email you a code to sign in or to create your account.</p>
+            <p className="mt-2 text-ink-soft">Sin contraseña. Te enviamos un código para entrar o crear tu cuenta.</p>
           </>
         ) : (
           <>
-            <label htmlFor="code" className="mb-1.5 block font-semibold">6-digit code</label>
+            <label htmlFor="code" className="mb-1.5 block font-semibold">Código de 6 dígitos</label>
             <input
               id="code" required autoFocus autoComplete="one-time-code" inputMode="numeric" pattern="\d{6}" maxLength={6}
               value={code} disabled={busy}
@@ -95,23 +95,23 @@ export function SignIn() {
               }}
               className={`${inputClass} display min-h-16 text-center text-3xl! tracking-[0.3em]!`}
             />
-            {devCode && <p className="mt-2 text-ink-soft">Test mode, no email was sent. Your code is <strong className="text-ink">{devCode}</strong></p>}
+            {devCode && <p className="mt-2 text-ink-soft">Modo de prueba, no se envió ningún correo. Tu código es <strong className="text-ink">{devCode}</strong></p>}
           </>
         )}
 
         {error && <div className="mt-4"><ErrorText>{error}</ErrorText></div>}
 
         <button type="submit" disabled={busy} className={`${buttonClass('primary')} mt-5 w-full`}>
-          {step === 'email' ? 'Send me a code' : 'Sign in'}
+          {step === 'email' ? 'Enviarme un código' : 'Entrar'}
         </button>
 
         {step === 'code' && (
           <div className="mt-3 flex justify-between">
             <Button look="plain" size="small" className="px-0!" onClick={() => { setStep('email'); setCode(''); setError(null); setDevCode(null); }}>
-              Change email
+              Cambiar correo
             </Button>
             <Button look="plain" size="small" className="px-0!" disabled={busy} onClick={() => void requestCode().then(() => setSentAgain((s) => !s))}>
-              Send a new code
+              Enviar otro código
             </Button>
           </div>
         )}

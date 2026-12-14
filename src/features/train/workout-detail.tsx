@@ -5,7 +5,7 @@ import { deleteWorkout, useLibrary, useProfile, useWorkout } from '../../lib/dat
 import { dayLabel, toDay } from '../../lib/days.ts';
 import { flush, getActive, setActive } from '../../lib/local.ts';
 import { countSets, describeSet, reopenWorkout, secondsOf, volumeKg } from '../../lib/training.ts';
-import { formatMinutes, formatNumber, kgToUnit } from '../../lib/units.ts';
+import { formatMinutes, formatNumber, kgToUnit, typed } from '../../lib/units.ts';
 import { Button, ErrorText } from '../../ui/controls.tsx';
 import { Loading, SubScreen } from '../../ui/screen.tsx';
 import { Sheet } from '../../ui/sheet.tsx';
@@ -23,8 +23,8 @@ export function WorkoutDetail() {
 
   if (!workout) {
     return (
-      <SubScreen title="Workout">
-        {error ? <ErrorText>{error instanceof ApiError && error.status === 404 ? 'This workout no longer exists.' : error.message}</ErrorText> : <Loading />}
+      <SubScreen title="Entrenamiento">
+        {error ? <ErrorText>{error instanceof ApiError && error.status === 404 ? 'Este entrenamiento ya no existe.' : error.message}</ErrorText> : <Loading />}
       </SubScreen>
     );
   }
@@ -32,14 +32,14 @@ export function WorkoutDetail() {
   const volume = kgToUnit(volumeKg(workout), units.weightUnit);
   const started = new Date(workout.startedAt);
   const facts = [
-    ['Time', formatMinutes(secondsOf(workout))],
-    ['Sets', String(countSets(workout))],
-    ...(volume > 0 ? [['Lifted', `${formatNumber(volume)} ${units.weightUnit}`]] : []),
+    ['Tiempo', formatMinutes(secondsOf(workout))],
+    ['Series', String(countSets(workout))],
+    ...(volume > 0 ? [['Levantado', `${formatNumber(volume)} ${units.weightUnit}`]] : []),
   ];
 
   const correct = () => {
     if (getActive()) {
-      toast('Finish the workout in progress first');
+      toast('Primero termina el entrenamiento en curso');
       return;
     }
     setActive(reopenWorkout(workout));
@@ -50,7 +50,7 @@ export function WorkoutDetail() {
     setBusy(true);
     try {
       await deleteWorkout(workout.id);
-      toast('Workout deleted');
+      toast('Entrenamiento eliminado');
       void navigate('/', { replace: true });
     } catch (e) {
       toastError(e);
@@ -64,7 +64,7 @@ export function WorkoutDetail() {
       header={
         <>
           <p className="mt-1 text-on-hero-soft">
-            {dayLabel(toDay(started))} at {started.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+            {dayLabel(toDay(started))}, {started.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
           </p>
           <dl className="mt-4 flex gap-8">
             {facts.map(([label, value]) => (
@@ -79,8 +79,8 @@ export function WorkoutDetail() {
     >
       {pending && (
         <div className={`mb-6 rounded-sm px-4 py-3 ${pending.failed ? 'bg-danger-soft' : 'bg-muted'}`}>
-          <p>{pending.failed ? `This workout is safe on this phone but the server refused it: ${pending.failed}` : 'Saved on this phone. It uploads when you have signal.'}</p>
-          <Button look="plain" size="small" className="px-0!" onClick={() => void flush({ retryFailed: true })}>Try now</Button>
+          <p>{pending.failed ? `Este entrenamiento está a salvo en tu teléfono, pero el servidor no lo aceptó: ${pending.failed}` : 'Guardado en este teléfono. Se sube cuando tengas señal.'}</p>
+          <Button look="plain" size="small" className="px-0!" onClick={() => void flush({ retryFailed: true })}>Intentar ahora</Button>
         </div>
       )}
       {workout.note && <p className="mb-6 whitespace-pre-line">{workout.note}</p>}
@@ -97,7 +97,7 @@ export function WorkoutDetail() {
               {e.note && <p className="mb-2 text-ink-soft">{e.note}</p>}
               <ol className="divide-y divide-line">
                 {e.sets.map((s, n) => {
-                  const extras = [s.type !== 'normal' && typeNames[s.type], s.effort !== null && `Effort ${s.effort}`].filter(Boolean).join(', ');
+                  const extras = [s.type !== 'normal' && typeNames[s.type], s.effort !== null && `Esfuerzo ${typed(s.effort)}`].filter(Boolean).join(', ');
                   return (
                     <li key={n} className="py-2.5">
                       <span className="flex items-baseline gap-4">
@@ -116,14 +116,14 @@ export function WorkoutDetail() {
       </div>
 
       <div className="mt-10 grid grid-cols-2 gap-2.5">
-        <Button look="quiet" size="medium" onClick={correct}>Correct it</Button>
-        <Button look="danger" size="medium" onClick={() => setDeleting(true)}>Delete</Button>
+        <Button look="quiet" size="medium" onClick={correct}>Corregir</Button>
+        <Button look="danger" size="medium" onClick={() => setDeleting(true)}>Eliminar</Button>
       </div>
 
       {deleting && (
-        <Sheet title="Delete this workout?" onClose={() => setDeleting(false)}>
-          <p className="mb-5 text-ink-soft">It disappears from your history and progress. This can't be undone.</p>
-          <Button look="danger" className="w-full" disabled={busy} onClick={() => void remove()}>Delete workout</Button>
+        <Sheet title="¿Eliminar este entrenamiento?" onClose={() => setDeleting(false)}>
+          <p className="mb-5 text-ink-soft">Desaparece de tu historial y tu progreso. No se puede deshacer.</p>
+          <Button look="danger" className="w-full" disabled={busy} onClick={() => void remove()}>Eliminar entrenamiento</Button>
         </Sheet>
       )}
     </SubScreen>

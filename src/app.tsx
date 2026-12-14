@@ -34,8 +34,8 @@ export function App() {
         <Logo size={72} />
         {error && !isFetching && (
           <>
-            <p>{brand.name} can't be reached right now. Check your connection.</p>
-            <Button onClick={() => void refetch()}>Try again</Button>
+            <p>No se puede conectar con {brand.name}. Revisa tu conexión.</p>
+            <Button onClick={() => void refetch()}>Reintentar</Button>
           </>
         )}
       </div>

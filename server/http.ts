@@ -1,5 +1,7 @@
 import type { Context } from 'hono';
-import type { z } from 'zod';
+import { z } from 'zod';
+
+z.config(z.locales.es());
 
 export type Env = { Variables: { userId: string; email: string } };
 
@@ -18,9 +20,9 @@ export async function body<S extends z.ZodType>(c: Context, schema: S): Promise<
   const parsed = schema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new HttpError(400, issue ? `${issue.path.join('.')}: ${issue.message}` : 'Invalid data');
+    throw new HttpError(400, issue ? `${issue.path.join('.')}: ${issue.message}` : 'Datos no válidos');
   }
   const id = c.req.param('id');
-  if (id !== undefined && (parsed.data as { id?: string }).id !== id) throw new HttpError(400, 'The id does not match');
+  if (id !== undefined && (parsed.data as { id?: string }).id !== id) throw new HttpError(400, 'El identificador no coincide');
   return parsed.data;
 }

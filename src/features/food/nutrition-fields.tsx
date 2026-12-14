@@ -9,10 +9,10 @@ export const emptyDraft: Draft = { kcal: null, protein: null, carbs: null, fat: 
 export const toNutrition = (d: Draft): Nutrition => ({ kcal: d.kcal ?? 0, protein: d.protein ?? 0, carbs: d.carbs ?? 0, fat: d.fat ?? 0 });
 
 const fields = [
-  { key: 'kcal', label: 'Calories (kcal)', max: 15000 },
-  { key: 'protein', label: 'Protein (g)', max: 1000 },
-  { key: 'carbs', label: 'Carbs (g)', max: 2000 },
-  { key: 'fat', label: 'Fat (g)', max: 1000 },
+  { key: 'kcal', label: 'Calorías (kcal)', max: 15000 },
+  { key: 'protein', label: 'Proteína (g)', max: 1000 },
+  { key: 'carbs', label: 'Carbos (g)', max: 2000 },
+  { key: 'fat', label: 'Grasa (g)', max: 1000 },
 ] as const;
 
 export function NutritionFields({ value, onChange, whole }: { value: Draft; onChange: (value: Draft) => void; whole?: boolean }) {

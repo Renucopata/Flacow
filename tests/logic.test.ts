@@ -114,10 +114,10 @@ describe('finishing', () => {
 });
 
 it('describes sets in the units the user chose', () => {
-  expect(describeSet(past({ weightKg: 62.5, reps: 8 }), { kind: 'weight_reps', inMetres: false }, metric)).toBe('62.5 kg × 8');
+  expect(describeSet(past({ weightKg: 62.5, reps: 8 }), { kind: 'weight_reps', inMetres: false }, metric)).toBe('62,5 kg × 8');
   expect(describeSet(past({ weightKg: unitToKg(135, 'lb'), reps: 5 }), { kind: 'weight_reps', inMetres: false }, imperial)).toBe('135 lb × 5');
-  expect(describeSet(past({ distanceM: 5000, durationS: 1530 }), { kind: 'distance_duration', inMetres: false }, metric)).toBe('5 km in 25:30');
-  expect(describeSet(past({ distanceM: 2000 }), { kind: 'distance_duration', inMetres: true }, imperial)).toBe('2,000 m');
+  expect(describeSet(past({ distanceM: 5000, durationS: 1530 }), { kind: 'distance_duration', inMetres: false }, metric)).toBe('5 km en 25:30');
+  expect(describeSet(past({ distanceM: 2000 }), { kind: 'distance_duration', inMetres: true }, imperial)).toBe('2000 m');
   expect(describeSet(past({ reps: 1 }), { kind: 'reps', inMetres: false }, metric)).toBe('1 rep');
 });
 
@@ -139,7 +139,7 @@ describe('nutrition', () => {
   });
   it('describes amounts in servings when they fit', () => {
     const egg = { servingName: 'egg', servingGrams: 55 };
-    expect([55, 110, 82.5, 70].map((g) => describeAmount(g, egg))).toEqual(['1 egg, 55 g', '2 × egg, 110 g', '1.5 × egg, 82.5 g', '70 g']);
+    expect([55, 110, 82.5, 70].map((g) => describeAmount(g, egg))).toEqual(['1 egg, 55 g', '2 × egg, 110 g', '1,5 × egg, 82,5 g', '70 g']);
   });
   it('finds foods whatever the word order or accents', () => {
     const foods = ['Chicken breast, cooked', 'Breast of duck', 'Jamón ibérico', 'Egg white', 'Egg'].map((name) => ({ name }));

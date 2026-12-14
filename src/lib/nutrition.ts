@@ -1,8 +1,9 @@
 import type { Food, FoodEntry, Meal } from '../../shared/schemas.ts';
+import { typed } from './units.ts';
 
 export type Nutrition = Pick<FoodEntry, 'kcal' | 'protein' | 'carbs' | 'fat'>;
 
-export const mealNames: Record<Meal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks' };
+export const mealNames: Record<Meal, string> = { breakfast: 'Desayuno', lunch: 'Almuerzo', dinner: 'Cena', snack: 'Snacks' };
 
 /** The meal someone is most likely logging at this hour. */
 export const mealAt = (hour: number): Meal =>
@@ -32,16 +33,16 @@ export const sum = (items: Nutrition[]): Nutrition =>
 
 export const defaultGrams = (food: Pick<Food, 'servingGrams'>) => food.servingGrams ?? 100;
 
-/** "2 slices, 60 g" is hard to pluralise for every food, so it reads "2 × slice, 60 g". */
+/** Plurals differ for every food, so two slices read "2 × rebanada, 60 g". */
 export function describeAmount(grams: number | null, food?: Pick<Food, 'servingName' | 'servingGrams'>): string {
   if (grams === null) return '';
-  const weight = `${round1(grams)} g`;
+  const weight = `${typed(round1(grams))} g`;
   if (!food?.servingName || !food.servingGrams) return weight;
   const servings = grams / food.servingGrams;
   // Only when it is a whole or half serving
   if (Math.abs(servings * 2 - Math.round(servings * 2)) > 0.01 || servings < 0.4) return weight;
   const rounded = Math.round(servings * 2) / 2;
-  return rounded === 1 ? `1 ${food.servingName}, ${weight}` : `${rounded} × ${food.servingName}, ${weight}`;
+  return rounded === 1 ? `1 ${food.servingName}, ${weight}` : `${typed(rounded)} × ${food.servingName}, ${weight}`;
 }
 
 /**

@@ -49,14 +49,14 @@ export function WorkoutSession() {
     <>
       <Hero sticky className="pb-3">
         <div className="flex items-center gap-2">
-          <IconButton label="Back, keep the workout running" className="-ml-3" onClick={() => void navigate('/')}><ChevronDown size={28} /></IconButton>
+          <IconButton label="Volver sin terminar el entrenamiento" className="-ml-3" onClick={() => void navigate('/')}><ChevronDown size={28} /></IconButton>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[0.9375rem] font-semibold text-on-hero-soft">{workout.name}</h1>
             <p className="display text-2xl tabular-nums">
-              {workout.finishedAt ? 'Correcting' : <Elapsed since={workout.startedAt} />}
+              {workout.finishedAt ? 'Corrigiendo' : <Elapsed since={workout.startedAt} />}
             </p>
           </div>
-          <Button size="medium" className="px-6" onClick={() => setFinishing(true)}>{workout.finishedAt ? 'Save' : 'Finish'}</Button>
+          <Button size="medium" className="px-6" onClick={() => setFinishing(true)}>{workout.finishedAt ? 'Guardar' : 'Terminar'}</Button>
         </div>
         {workout.exercises.length > 0 && (
           <div className="mt-2"><SetBar groups={workout.exercises.map((e) => e.sets.map((s) => s.done))} /></div>
@@ -65,12 +65,12 @@ export function WorkoutSession() {
 
       <main className="px-5 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))]">
         {workout.exercises.length === 0 && (
-          <p className="mb-5 text-lg text-ink-soft">Add the first exercise. Your numbers from last time will be waiting in it.</p>
+          <p className="mb-5 text-lg text-ink-soft">Agrega el primer ejercicio. Tus números de la última vez ya estarán puestos.</p>
         )}
         <div className="grid gap-9">
           {workout.exercises.map((e, i) => {
             const exercise = exerciseById.get(e.exerciseId);
-            if (!exercise) return ready ? null : <p key={e.id} className="text-ink-soft">Loading exercise</p>;
+            if (!exercise) return ready ? null : <p key={e.id} className="text-ink-soft">Cargando ejercicio</p>;
             return (
               <ExerciseBlock
                 key={e.id} item={e} exercise={exercise} last={last[e.exerciseId]?.sets}
@@ -80,7 +80,7 @@ export function WorkoutSession() {
           })}
         </div>
         <Button look={workout.exercises.length ? 'quiet' : 'ink'} className="mt-8 w-full" onClick={() => setPicking(true)}>
-          <Plus size={22} />Add exercise
+          <Plus size={22} />Agregar ejercicio
         </Button>
       </main>
 
@@ -133,8 +133,8 @@ function ExerciseBlock({ item, exercise, last, first, final, timed }: {
       at = w.exercises.findIndex((e) => e.id === item.id);
       return { ...w, exercises: w.exercises.filter((e) => e.id !== item.id) };
     });
-    toast(`${exercise.name} removed`, {
-      label: 'Undo', run: () => updateActive((w) => ({ ...w, exercises: w.exercises.toSpliced(at, 0, item) })),
+    toast(`Quitaste ${exercise.name}`, {
+      label: 'Deshacer', run: () => updateActive((w) => ({ ...w, exercises: w.exercises.toSpliced(at, 0, item) })),
     });
   };
 
@@ -145,18 +145,18 @@ function ExerciseBlock({ item, exercise, last, first, final, timed }: {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="display text-[1.375rem]">{exercise.name}</h2>
-          {last && <p className="mt-0.5 text-[0.9375rem] text-ink-soft">Last time {summarise(last, exercise, units)}</p>}
+          {last && <p className="mt-0.5 text-[0.9375rem] text-ink-soft">Última vez: {summarise(last, exercise, units)}</p>}
         </div>
-        <IconButton label={`Options for ${exercise.name}`} className="-mt-1.5 -mr-2.5" onClick={() => setOpen('menu')}><MoreHorizontal size={24} /></IconButton>
+        <IconButton label={`Opciones de ${exercise.name}`} className="-mt-1.5 -mr-2.5" onClick={() => setOpen('menu')}><MoreHorizontal size={24} /></IconButton>
       </div>
       {item.note && <p className="mt-1 whitespace-pre-line">{item.note}</p>}
 
       <table className="mt-3 w-full table-fixed border-separate border-spacing-y-1.5">
         <thead>
           <tr className="text-left text-sm text-ink-soft">
-            <th scope="col" className="w-13 pb-0.5 text-center font-medium">Set</th>
+            <th scope="col" className="w-13 pb-0.5 text-center font-medium">Serie</th>
             {setHeadings(exercise, units).map((h) => <th key={h} scope="col" className="pb-0.5 text-center font-medium">{h}</th>)}
-            <th scope="col" className="w-15"><span className="sr-only">Done</span></th>
+            <th scope="col" className="w-15"><span className="sr-only">Hecha</span></th>
           </tr>
         </thead>
         <tbody>
@@ -174,22 +174,22 @@ function ExerciseBlock({ item, exercise, last, first, final, timed }: {
 
       <div className="mt-1.5 flex gap-2">
         <Button look="quiet" size="small" className="flex-1" onClick={() => changeExercise(item.id, (e) => ({ ...e, sets: [...e.sets, newSet()] }))}>
-          <Plus size={18} />Add set
+          <Plus size={18} />Agregar serie
         </Button>
         {timed && (
-          <Button look="quiet" size="small" aria-label={`Rest time, now ${item.restSeconds ? formatDuration(item.restSeconds) : 'off'}`} onClick={() => setOpen('rest')}>
-            <Timer size={18} />{item.restSeconds ? formatDuration(item.restSeconds) : 'Off'}
+          <Button look="quiet" size="small" aria-label={`Descanso: ${item.restSeconds ? formatDuration(item.restSeconds) : 'sin descanso'}`} onClick={() => setOpen('rest')}>
+            <Timer size={18} />{item.restSeconds ? formatDuration(item.restSeconds) : 'No'}
           </Button>
         )}
       </div>
 
       {open === 'menu' && (
         <Sheet title={exercise.name} onClose={close}>
-          <MenuItem icon={<MessageSquareText size={22} />} onClick={() => setOpen('note')}>{item.note ? 'Edit note' : 'Add a note'}</MenuItem>
-          <MenuItem icon={<LineChart size={22} />} onClick={() => void navigate(`/exercises/${exercise.id}`)}>See progress</MenuItem>
-          <MenuItem icon={<ArrowUp size={22} />} disabled={first} onClick={() => move(-1)}>Move up</MenuItem>
-          <MenuItem icon={<ArrowDown size={22} />} disabled={final} onClick={() => move(1)}>Move down</MenuItem>
-          <MenuItem icon={<Trash2 size={22} />} danger onClick={remove}>Remove from workout</MenuItem>
+          <MenuItem icon={<MessageSquareText size={22} />} onClick={() => setOpen('note')}>{item.note ? 'Editar nota' : 'Agregar nota'}</MenuItem>
+          <MenuItem icon={<LineChart size={22} />} onClick={() => void navigate(`/exercises/${exercise.id}`)}>Ver progreso</MenuItem>
+          <MenuItem icon={<ArrowUp size={22} />} disabled={first} onClick={() => move(-1)}>Subir</MenuItem>
+          <MenuItem icon={<ArrowDown size={22} />} disabled={final} onClick={() => move(1)}>Bajar</MenuItem>
+          <MenuItem icon={<Trash2 size={22} />} danger onClick={remove}>Quitar del entrenamiento</MenuItem>
         </Sheet>
       )}
       {open === 'rest' && (
@@ -200,7 +200,7 @@ function ExerciseBlock({ item, exercise, last, first, final, timed }: {
       )}
       {open === 'note' && (
         <NoteSheet
-          title={`Note for ${exercise.name}`} note={item.note} onClose={close}
+          title={`Nota de ${exercise.name}`} note={item.note} onClose={close}
           onSave={(note) => { changeExercise(item.id, (e) => ({ ...e, note })); close(); }}
         />
       )}
@@ -221,8 +221,8 @@ function ExerciseBlock({ item, exercise, last, first, final, timed }: {
 /** "80 kg × 8, 80 kg × 7, 75 kg × 8", shortened when every set was the same. */
 function summarise(sets: WorkoutSet[], exercise: Exercise, units: Parameters<typeof describeSet>[2]): string {
   const texts = sets.map((s) => describeSet(s, exercise, units));
-  if (texts.length > 1 && texts.every((t) => t === texts[0])) return `${texts.length} sets of ${texts[0]}`;
-  return texts.length > 3 ? `${texts.slice(0, 3).join(', ')} and ${texts.length - 3} more` : texts.join(', ');
+  if (texts.length > 1 && texts.every((t) => t === texts[0])) return `${texts.length} series de ${texts[0]}`;
+  return texts.length > 3 ? `${texts.slice(0, 3).join(', ')} y ${texts.length - 3} más` : texts.join(', ');
 }
 
 export function NoteSheet({ title, note, onClose, onSave }: { title: string; note: string; onClose: () => void; onSave: (note: string) => void }) {
@@ -231,10 +231,10 @@ export function NoteSheet({ title, note, onClose, onSave }: { title: string; not
     <Sheet title={title} onClose={onClose}>
       <textarea
         aria-label={title} rows={4} maxLength={500} value={text} onChange={(e) => setText(e.target.value)}
-        placeholder="Seat height, grip, how it felt"
+        placeholder="Altura del asiento, agarre, cómo te sentiste"
         className="block w-full rounded-sm border border-line bg-surface p-4 text-base placeholder:text-ink-soft"
       />
-      <Button className="mt-4 w-full" onClick={() => onSave(text.trim())}>Save note</Button>
+      <Button className="mt-4 w-full" onClick={() => onSave(text.trim())}>Guardar nota</Button>
     </Sheet>
   );
 }

@@ -18,7 +18,7 @@ export function trainingRoutes(db: Db) {
     const wanted = [...new Set(ids)];
     const found = await db.select({ id: exercise.id }).from(exercise)
       .where(and(inArray(exercise.id, wanted), or(isNull(exercise.userId), eq(exercise.userId, userId))));
-    if (found.length !== wanted.length) throw new HttpError(400, 'Unknown exercise');
+    if (found.length !== wanted.length) throw new HttpError(400, 'Ejercicio desconocido');
   }
 
   app.put('/exercises/:id', async (c) => {
@@ -27,7 +27,7 @@ export function trainingRoutes(db: Db) {
     const saved = await db.insert(exercise).values({ ...input, userId: c.var.userId })
       .onConflictDoUpdate({ target: exercise.id, set: fields, setWhere: eq(exercise.userId, c.var.userId) })
       .returning({ id: exercise.id });
-    if (!saved.length) throw new HttpError(404, 'Not found');
+    if (!saved.length) throw new HttpError(404, 'No encontrado');
     return c.json({ ok: true });
   });
 
@@ -69,7 +69,7 @@ export function trainingRoutes(db: Db) {
     const saved = await db.insert(routine).values({ ...input, userId: c.var.userId })
       .onConflictDoUpdate({ target: routine.id, set: fields, setWhere: eq(routine.userId, c.var.userId) })
       .returning({ id: routine.id });
-    if (!saved.length) throw new HttpError(404, 'Not found');
+    if (!saved.length) throw new HttpError(404, 'No encontrado');
     return c.json({ ok: true });
   });
 
@@ -99,7 +99,7 @@ export function trainingRoutes(db: Db) {
     const rows = await db.select().from(workout)
       .where(and(eq(workout.id, c.req.param('id')), eq(workout.userId, c.var.userId)));
     const [found] = await withExercises(rows);
-    if (!found) throw new HttpError(404, 'Not found');
+    if (!found) throw new HttpError(404, 'No encontrado');
     return c.json(found);
   });
 
@@ -117,7 +117,7 @@ export function trainingRoutes(db: Db) {
       const saved = await tx.insert(workout).values({ id: input.id, userId, ...fields })
         .onConflictDoUpdate({ target: workout.id, set: fields, setWhere: eq(workout.userId, userId) })
         .returning({ id: workout.id });
-      if (!saved.length) throw new HttpError(404, 'Not found');
+      if (!saved.length) throw new HttpError(404, 'No encontrado');
 
       await tx.delete(workoutExercise).where(eq(workoutExercise.workoutId, input.id));
       const rows = input.exercises.map((e, position) => ({

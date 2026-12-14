@@ -1,7 +1,9 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { emailOTP } from 'better-auth/plugins';
+import { and, like, lte, sql } from 'drizzle-orm';
 import { brand } from '../brand/brand.ts';
+import { CLIENT_IP_HEADER } from './client-ip.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db/client.ts';
 import * as schema from './db/schema.ts';
@@ -10,11 +12,8 @@ import type { SendCode } from './mail.ts';
 
 const DAY = 60 * 60 * 24;
 
-/** Set by the server from the real connection, never taken from the client. */
-export const CLIENT_IP_HEADER = 'x-app-client-ip';
-
 export function createAuth(db: Db, config: Config, sendCode: SendCode) {
-  const allowCode = perEmailLimit(5, 15 * 60_000);
+  const allowCode = perEmailLimit(db, 5, 15 * 60_000);
   // Better Auth only logs a failed send and answers "sent" anyway. Keep the reason, so the person waiting for a code hears it.
   const unsent = new Map<string, HttpError>();
 
@@ -23,8 +22,13 @@ export function createAuth(db: Db, config: Config, sendCode: SendCode) {
     baseURL: config.appUrl,
     secret: config.authSecret,
     database: drizzleAdapter(db, { provider: 'pg', schema }),
-    // In development a phone opens the app through the computer's network address, which changes
-    trustedOrigins: config.dev ? (request) => [request?.headers.get('origin') ?? ''].filter(Boolean) : [],
+    // One app can have several addresses (own domain, vercel.app). A page may only sign in to the address it was loaded from.
+    trustedOrigins: (request) => {
+      const origin = request?.headers.get('origin');
+      if (!origin) return [];
+      // In development a phone opens the app through the computer's network address, and Vite hides it
+      return config.dev || origin === `https://${request?.headers.get('host')}` ? [origin] : [];
+    },
     session: { expiresIn: 180 * DAY, updateAge: DAY },
     rateLimit: {
       enabled: !config.dev,
@@ -35,7 +39,11 @@ export function createAuth(db: Db, config: Config, sendCode: SendCode) {
         '/sign-in/email-otp': { window: 60, max: 40 },
       },
     },
-    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
+    advanced: {
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+      // Said out loud, because Better Auth turns the check off by itself when it thinks it runs inside a test
+      disableOriginCheck: false,
+    },
     telemetry: { enabled: false },
     plugins: [
       emailOTP({
@@ -44,15 +52,15 @@ export function createAuth(db: Db, config: Config, sendCode: SendCode) {
         allowedAttempts: 5,
         storeOTP: 'hashed',
         async sendVerificationOTP({ email, otp }) {
-          if (!config.dev && !allowCode(email)) {
-            unsent.set(email, new HttpError(429, 'Too many codes sent. Wait a few minutes and try again.'));
+          if (!config.dev && !(await allowCode(email))) {
+            unsent.set(email, new HttpError(429, 'Pediste demasiados códigos. Espera unos minutos e inténtalo de nuevo.'));
             return;
           }
           try {
             await sendCode(email, otp);
           } catch (error) {
             console.error('Could not send a sign-in code', error);
-            unsent.set(email, new HttpError(502, "We couldn't send the email. Try again in a moment."));
+            unsent.set(email, new HttpError(502, 'No pudimos enviar el correo. Inténtalo de nuevo en un momento.'));
           }
         },
       }),
@@ -73,18 +81,15 @@ export function createAuth(db: Db, config: Config, sendCode: SendCode) {
   return { auth, handle };
 }
 
-/** Stops anyone from flooding somebody else's inbox with codes. Counted per server process. */
-export function perEmailLimit(max: number, windowMs: number, now = Date.now) {
-  const sent = new Map<string, number[]>();
-  return (email: string): boolean => {
-    const since = now() - windowMs;
-    if (sent.size > 10_000) {
-      for (const [key, times] of sent) if (times.every((t) => t <= since)) sent.delete(key);
-    }
-    const recent = (sent.get(email) ?? []).filter((t) => t > since);
-    const allowed = recent.length < max;
-    if (allowed) recent.push(now());
-    sent.set(email, recent);
-    return allowed;
+/** Stops anyone from flooding somebody else's inbox with codes. Counted in the database, so every server sees the same count. */
+export function perEmailLimit(db: Db, max: number, windowMs: number, now = Date.now) {
+  const { rateLimit } = schema;
+  return async (email: string): Promise<boolean> => {
+    await db.delete(rateLimit).where(and(like(rateLimit.key, 'code:%'), lte(rateLimit.lastRequest, now() - windowMs)));
+    const [row] = await db.insert(rateLimit)
+      .values({ id: crypto.randomUUID(), key: `code:${email}`, count: 1, lastRequest: now() })
+      .onConflictDoUpdate({ target: rateLimit.key, set: { count: sql`${rateLimit.count} + 1` } })
+      .returning({ count: rateLimit.count });
+    return row!.count <= max;
   };
 }

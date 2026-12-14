@@ -42,7 +42,7 @@ export function SetBar({ groups }: { groups: boolean[][] }) {
   return (
     <div
       role="img"
-      aria-label={`${all.filter(Boolean).length} of ${all.length} sets done`}
+      aria-label={`${all.filter(Boolean).length} de ${all.length} series hechas`}
       className="relative flex h-8 items-center"
     >
       <Shaft />
@@ -80,7 +80,7 @@ export function WeekBar({ days }: { days: { key: string; name: string; letter: R
         {days.map((d) => (
           <li key={d.key} className={`flex-1 ${d.today ? 'font-bold text-on-hero' : 'text-on-hero-soft'}`}>
             <span aria-hidden>{d.letter}</span>
-            <span className="sr-only">{d.name}: {d.on ? 'trained' : 'no workout'}</span>
+            <span className="sr-only">{d.name}: {d.on ? 'entrenaste' : 'sin entrenamiento'}</span>
           </li>
         ))}
       </ul>

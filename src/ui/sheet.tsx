@@ -36,7 +36,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     >
       <div className="mb-4 flex items-start justify-between gap-3">
         <h2 tabIndex={-1} autoFocus className="display pt-1.5 text-2xl outline-none">{title}</h2>
-        <IconButton label="Close" className="-mr-1 bg-muted" onClick={onClose}><X size={20} /></IconButton>
+        <IconButton label="Cerrar" className="-mr-1 bg-muted" onClick={onClose}><X size={20} /></IconButton>
       </div>
       {children}
     </dialog>

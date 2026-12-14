@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { meals, type Food, type FoodEntry } from '../../../shared/schemas.ts';
 import { deleteEntry, saveEntry, useLibrary } from '../../lib/data.ts';
 import { defaultGrams, describeAmount, mealNames, nutritionFor, per100, type Nutrition } from '../../lib/nutrition.ts';
-import { formatNumber } from '../../lib/units.ts';
+import { formatNumber, typed } from '../../lib/units.ts';
 import { uuid } from '../../lib/uuid.ts';
 import { Button, Choice, inputClass } from '../../ui/controls.tsx';
 import { NumberField } from '../../ui/number-field.tsx';
@@ -13,8 +13,8 @@ import { NutritionFields, type Draft, toNutrition } from './nutrition-fields.tsx
 /** Saves and offers a way back. */
 export function logFood(entry: FoodEntry) {
   saveEntry(entry).then(
-    () => toast(`${entry.name} added to ${mealNames[entry.meal].toLowerCase()}`, {
-      label: 'Undo', run: () => void deleteEntry(entry).catch(toastError),
+    () => toast(`${entry.name}: agregado a ${mealNames[entry.meal].toLowerCase()}`, {
+      label: 'Deshacer', run: () => void deleteEntry(entry).catch(toastError),
     }),
     toastError,
   );
@@ -35,7 +35,7 @@ export function AmountSheet({ food, grams: initial, where, onClose }: {
           onClose();
         }}
       >
-        Add to {mealNames[where.meal].toLowerCase()}
+        Agregar a {mealNames[where.meal].toLowerCase()}
       </Button>
     </Sheet>
   );
@@ -65,15 +65,15 @@ export function EntrySheet({ entry, onClose }: { entry: FoodEntry; onClose: () =
         : <NutritionFields value={draft} onChange={setDraft} />}
       <div className="mt-6"><MealChoice value={meal} onChange={setMeal} /></div>
       <div className="mt-6 flex gap-2">
-        <Button look="danger" size="medium" onClick={() => { deleteEntry(entry).catch(toastError); onClose(); }}>Delete</Button>
-        <Button size="medium" className="flex-1" disabled={weighed ? !grams : draft.kcal === null} onClick={save}>Save changes</Button>
+        <Button look="danger" size="medium" onClick={() => { deleteEntry(entry).catch(toastError); onClose(); }}>Eliminar</Button>
+        <Button size="medium" className="flex-1" disabled={weighed ? !grams : draft.kcal === null} onClick={save}>Guardar cambios</Button>
       </div>
     </Sheet>
   );
 }
 
 export const MealChoice = ({ value, onChange }: { value: FoodEntry['meal']; onChange: (meal: FoodEntry['meal']) => void }) => (
-  <Choice label="Meal" hideLabel value={value} onChange={onChange} options={meals.map((m) => ({ value: m, label: mealNames[m] }))} />
+  <Choice label="Comida" hideLabel value={value} onChange={onChange} options={meals.map((m) => ({ value: m, label: mealNames[m] }))} />
 );
 
 function Amount({ food, nutrition, grams, onChange }: {
@@ -86,7 +86,7 @@ function Amount({ food, nutrition, grams, onChange }: {
     <>
       <div className="flex items-center gap-3">
         <NumberField
-          aria-label="Amount in grams" value={grams} max={10000} onChange={onChange}
+          aria-label="Cantidad en gramos" value={grams} max={10000} onChange={onChange}
           className={`${inputClass} display min-h-16! flex-1 text-center text-3xl!`}
         />
         <span className="text-lg font-semibold">g</span>
@@ -97,13 +97,13 @@ function Amount({ food, nutrition, grams, onChange }: {
             key={g} type="button" aria-pressed={g === grams} onClick={() => onChange(g)} aria-label={describeAmount(g, food)}
             className="min-h-12 rounded-full bg-muted font-semibold aria-pressed:bg-ink aria-pressed:text-surface"
           >
-            {serving ? g / serving : g}
+            {typed(serving ? g / serving : g)}
           </button>
         ))}
       </div>
-      {serving && <p className="mt-2 text-[0.9375rem] text-ink-soft">1 {food.servingName} is {serving} g</p>}
+      {serving && <p className="mt-2 text-[0.9375rem] text-ink-soft">1 {food.servingName} = {typed(serving)} g</p>}
       <dl className="mt-5 flex justify-between">
-        {([['kcal', now.kcal, ''], ['Protein', now.protein, ' g'], ['Carbs', now.carbs, ' g'], ['Fat', now.fat, ' g']] as const).map(([label, value, unit]) => (
+        {([['kcal', now.kcal, ''], ['Proteína', now.protein, ' g'], ['Carbos', now.carbs, ' g'], ['Grasa', now.fat, ' g']] as const).map(([label, value, unit]) => (
           <div key={label} className="flex flex-col-reverse">
             <dt className="text-sm text-ink-soft">{label}</dt>
             <dd className="text-xl font-bold tabular-nums">{formatNumber(value, unit ? 1 : 0)}{unit}</dd>

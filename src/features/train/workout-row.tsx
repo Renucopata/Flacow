@@ -17,11 +17,11 @@ export function WorkoutRow({ workout }: { workout: Workout }) {
           <span className="shrink-0 text-[0.9375rem] text-ink-soft">{dayLabel(toDay(new Date(workout.finishedAt)))}</span>
         </span>
         <span className="line-clamp-1 text-[0.9375rem] text-ink-soft">
-          {sets} {sets === 1 ? 'set' : 'sets'} in {formatMinutes(secondsOf(workout))}: {workout.exercises.map((e) => exerciseById.get(e.exerciseId)?.name).join(', ')}
+          {sets} {sets === 1 ? 'serie' : 'series'} en {formatMinutes(secondsOf(workout))}: {workout.exercises.map((e) => exerciseById.get(e.exerciseId)?.name).join(', ')}
         </span>
         {pending && (
           <span className={`text-[0.9375rem] font-semibold ${pending.failed ? 'text-danger' : ''}`}>
-            {pending.failed ? 'Not uploaded, open to see why' : 'On this phone, waiting to upload'}
+            {pending.failed ? 'No se subió, ábrelo para ver por qué' : 'En este teléfono, pendiente de subir'}
           </span>
         )}
       </Link>

@@ -1,6 +1,6 @@
 import { Check, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { exerciseKinds, muscles, type Exercise, type ExerciseKind, type Muscle } from '../../../shared/schemas.ts';
+import { exerciseKinds, muscleNames, muscles, type Exercise, type ExerciseKind, type Muscle } from '../../../shared/schemas.ts';
 import { createExercise, useLastSets, useLibrary } from '../../lib/data.ts';
 import { search } from '../../lib/nutrition.ts';
 import { uuid } from '../../lib/uuid.ts';
@@ -8,10 +8,10 @@ import { Button, inputClass, TextField } from '../../ui/controls.tsx';
 import { Sheet } from '../../ui/sheet.tsx';
 
 const kindNames: Record<ExerciseKind, string> = {
-  weight_reps: 'Weight and reps',
-  reps: 'Reps only',
-  duration: 'Time',
-  distance_duration: 'Distance and time',
+  weight_reps: 'Peso y reps',
+  reps: 'Solo reps',
+  duration: 'Tiempo',
+  distance_duration: 'Distancia y tiempo',
 };
 
 /** Pick one or several exercises. The ones used lately come first. */
@@ -36,9 +36,9 @@ export function ExercisePicker({ onClose, onPick }: { onClose: () => void; onPic
   }
 
   return (
-    <Sheet title="Add exercises" onClose={onClose}>
+    <Sheet title="Agregar ejercicios" onClose={onClose}>
       <input
-        type="search" aria-label="Search exercises" placeholder="Search" value={query} enterKeyHint="search"
+        type="search" aria-label="Buscar ejercicios" placeholder="Buscar" value={query} enterKeyHint="search"
         onChange={(e) => setQuery(e.target.value)} className={inputClass}
       />
       <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
@@ -47,7 +47,7 @@ export function ExercisePicker({ onClose, onPick }: { onClose: () => void; onPic
             key={m} type="button" aria-pressed={m === muscle} onClick={() => setMuscle(m === muscle ? null : m)}
             className="min-h-11 shrink-0 rounded-full bg-muted px-4 text-[0.9375rem] font-semibold aria-pressed:bg-ink aria-pressed:text-surface"
           >
-            {m}
+            {muscleNames[m]}
           </button>
         ))}
       </div>
@@ -60,7 +60,7 @@ export function ExercisePicker({ onClose, onPick }: { onClose: () => void; onPic
               <button type="button" aria-pressed={on} onClick={() => toggle(e)} className="flex min-h-15 w-full items-center justify-between gap-3 text-left">
                 <span>
                   <span className="block text-lg font-semibold">{e.name}</span>
-                  <span className="text-[0.9375rem] text-ink-soft">{e.muscle}</span>
+                  <span className="text-[0.9375rem] text-ink-soft">{muscleNames[e.muscle]}</span>
                 </span>
                 <span className={`mr-1 grid size-8 shrink-0 place-items-center rounded-full ${on ? 'bg-success text-on-success' : 'bg-muted'}`}>
                   {on ? <Check size={20} strokeWidth={3} /> : <Plus size={20} />}
@@ -71,13 +71,13 @@ export function ExercisePicker({ onClose, onPick }: { onClose: () => void; onPic
         })}
         <li>
           <button type="button" onClick={() => setCreating(true)} className="flex min-h-15 w-full items-center gap-3 text-left text-lg font-semibold">
-            <Plus size={22} />{query.trim() ? `Create "${query.trim()}"` : 'Create an exercise'}
+            <Plus size={22} />{query.trim() ? `Crear "${query.trim()}"` : 'Crear un ejercicio'}
           </button>
         </li>
       </ul>
 
       <Button className="mt-4 w-full" disabled={!picked.length} onClick={() => onPick(picked)}>
-        {picked.length > 1 ? `Add ${picked.length} exercises` : 'Add exercise'}
+        {picked.length > 1 ? `Agregar ${picked.length} ejercicios` : 'Agregar ejercicio'}
       </Button>
     </Sheet>
   );
@@ -88,7 +88,7 @@ function NewExercise({ name: initial, onClose, onCreated }: { name: string; onCl
   const [kind, setKind] = useState<ExerciseKind>('weight_reps');
   const [muscle, setMuscle] = useState<Muscle>('Full body');
   return (
-    <Sheet title="New exercise" onClose={onClose}>
+    <Sheet title="Nuevo ejercicio" onClose={onClose}>
       <form
         className="grid gap-5"
         onSubmit={(e) => {
@@ -96,10 +96,10 @@ function NewExercise({ name: initial, onClose, onCreated }: { name: string; onCl
           onCreated(createExercise({ id: uuid(), name: name.trim(), kind, muscle }));
         }}
       >
-        <TextField label="Name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-        <Options label="What do you track?" value={kind} options={exerciseKinds.map((k) => [k, kindNames[k]])} onChange={setKind} />
-        <Options label="Muscle group" value={muscle} options={muscles.map((m) => [m, m])} onChange={setMuscle} />
-        <Button type="submit" disabled={!name.trim()}>Create and add</Button>
+        <TextField label="Nombre" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <Options label="¿Qué registras?" value={kind} options={exerciseKinds.map((k) => [k, kindNames[k]])} onChange={setKind} />
+        <Options label="Grupo muscular" value={muscle} options={muscles.map((m) => [m, muscleNames[m]])} onChange={setMuscle} />
+        <Button type="submit" disabled={!name.trim()}>Crear y agregar</Button>
       </form>
     </Sheet>
   );

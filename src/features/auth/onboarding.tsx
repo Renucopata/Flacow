@@ -31,19 +31,19 @@ export function Onboarding() {
     <>
       <Hero className="rounded-b-lg pb-8">
         <Logo />
-        <h1 className="display mt-6 text-4xl">Two things and you're in</h1>
+        <h1 className="display mt-6 text-4xl">Dos cosas y empezamos</h1>
       </Hero>
       <form onSubmit={submit} className="grid gap-6 px-5 py-7">
         <TextField
-          label="What should we call you?" required maxLength={40} autoComplete="given-name"
+          label="¿Cómo te llamamos?" required maxLength={40} autoComplete="given-name"
           value={name} onChange={(e) => setName(e.target.value)}
         />
         <div className="grid grid-cols-2 gap-4">
-          <Choice label="Weight in" value={weightUnit} onChange={setWeightUnit} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
-          <Choice label="Distance in" value={distanceUnit} onChange={setDistanceUnit} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} />
+          <Choice label="Peso en" value={weightUnit} onChange={setWeightUnit} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
+          <Choice label="Distancia en" value={distanceUnit} onChange={setDistanceUnit} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} />
         </div>
         {error && <ErrorText>{error}</ErrorText>}
-        <button type="submit" disabled={busy || !name.trim()} className={buttonClass('primary')}>Start</button>
+        <button type="submit" disabled={busy || !name.trim()} className={buttonClass('primary')}>Empezar</button>
       </form>
     </>
   );

@@ -1,8 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../server/app.ts';
-import { CLIENT_IP_HEADER, perEmailLimit } from '../server/auth.ts';
+import { perEmailLimit } from '../server/auth.ts';
+import { CLIENT_IP_HEADER } from '../server/client-ip.ts';
 import type { Config } from '../server/config.ts';
-import { openEmbedded } from '../server/db/client.ts';
+import { openPostgres, type Db } from '../server/db/client.ts';
+import { openEmbedded } from '../server/db/embedded.ts';
+import { setupPostgres } from '../server/db/setup.ts';
 import type { FoodEntry, LastSets, Library, Me, Profile, Workout, WorkoutPage, WorkoutSet } from '../shared/schemas.ts';
 
 const ORIGIN = 'https://app.test';
@@ -13,9 +16,13 @@ const config: Config = {
 
 const codes = new Map<string, string>();
 let app: ReturnType<typeof createApp>;
+let db: Db;
 
 beforeAll(async () => {
-  const db = await openEmbedded();
+  // Set TEST_DATABASE_URL to an empty database to run the same tests on a real Postgres
+  const url = process.env.TEST_DATABASE_URL;
+  if (url) await setupPostgres(url);
+  db = url ? openPostgres(url).db : await openEmbedded();
   app = createApp(db, config, async (email, code) => {
     if (email.startsWith('bounce')) throw new Error('mail server down');
     codes.set(email, code);
@@ -83,21 +90,33 @@ describe('sign in', () => {
     expect((await anonymous('POST', '/api/auth/sign-in/email-otp', { email, otp: right })).ok).toBe(false);
   });
 
-  it('limits how many codes one inbox can receive', () => {
-    let now = 0;
-    const allow = perEmailLimit(2, 1000, () => now);
-    expect([allow('a'), allow('a'), allow('a'), allow('b')]).toEqual([true, true, false, true]);
-    now = 1001;
-    expect(allow('a')).toBe(true);
+  it('limits how many codes one inbox can receive, even when they arrive together', async () => {
+    let now = 5_000;
+    const allow = perEmailLimit(db, 2, 1000, () => now);
+    const together = await Promise.all([allow('a'), allow('a'), allow('a'), allow('b')]);
+    expect(together.filter(Boolean)).toHaveLength(3);
+    expect([await allow('a'), await allow('b')]).toEqual([false, true]);
+    now += 1000;
+    expect(await allow('a')).toBe(true);
   });
 
   it('says so when the code could not be sent', async () => {
     const send = (email: string) => call()('POST', '/api/auth/email-otp/send-verification-otp', { email, type: 'sign-in' });
     const bounced = await send('Bounce@test.dev');
     expect(bounced.status).toBe(502);
-    expect(await json(bounced)).toEqual({ error: "We couldn't send the email. Try again in a moment." });
+    expect(await json(bounced)).toEqual({ error: 'No pudimos enviar el correo. Inténtalo de nuevo en un momento.' });
     for (let i = 0; i < 5; i++) expect((await send('often@test.dev')).status).toBe(200);
     expect((await send('often@test.dev')).status).toBe(429);
+  });
+
+  it('only takes sign-ins from pages of the address being visited', async () => {
+    const from = async (origin: string, host: string) => (await app.request(`https://${host}/api/auth/email-otp/send-verification-otp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: 'a=b', origin, host, [CLIENT_IP_HEADER]: '10.0.0.2' },
+      body: JSON.stringify({ email: 'origin@test.dev', type: 'sign-in' }),
+    })).status;
+    expect(await from('https://other.test', 'other.test')).toBe(200);
+    expect(await from('https://evil.test', 'other.test')).toBe(403);
   });
 
   it('creates the profile after the first sign in', async () => {

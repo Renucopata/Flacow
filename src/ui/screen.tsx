@@ -35,7 +35,7 @@ export function SubScreen({ title, action, back = '/', header, children }: {
     <>
       <Hero sticky>
         <div className="flex items-center gap-1">
-          <IconButton label="Back" className="-ml-3" onClick={() => (direct ? navigate(back, { replace: true }) : navigate(-1))}>
+          <IconButton label="Volver" className="-ml-3" onClick={() => (direct ? navigate(back, { replace: true }) : navigate(-1))}>
             <ChevronLeft size={28} />
           </IconButton>
           <h1 className="display min-w-0 flex-1 text-2xl wrap-break-word">{title}</h1>
@@ -56,5 +56,5 @@ export const SectionTitle = ({ children, action }: { children: ReactNode; action
 );
 
 export const Loading = () => (
-  <p role="status" className="py-16 text-center text-ink-soft">Loading</p>
+  <p role="status" className="py-16 text-center text-ink-soft">Cargando</p>
 );

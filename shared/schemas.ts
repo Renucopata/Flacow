@@ -8,6 +8,10 @@ export type ExerciseKind = (typeof exerciseKinds)[number];
 
 export const muscles = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio', 'Full body'] as const;
 export type Muscle = (typeof muscles)[number];
+/** What people read. The values above are what is stored. */
+export const muscleNames: Record<Muscle, string> = {
+  Chest: 'Pecho', Back: 'Espalda', Shoulders: 'Hombros', Arms: 'Brazos', Legs: 'Piernas', Core: 'Abdomen', Cardio: 'Cardio', 'Full body': 'Cuerpo completo',
+};
 
 export const setTypes = ['normal', 'warmup', 'drop', 'failure'] as const;
 export type SetType = (typeof setTypes)[number];
@@ -98,7 +102,7 @@ export const workoutSchema = z
       .min(1)
       .max(60),
   })
-  .refine((w) => w.finishedAt >= w.startedAt, { error: 'A workout cannot finish before it starts' });
+  .refine((w) => w.finishedAt >= w.startedAt, { error: 'Un entrenamiento no puede terminar antes de empezar' });
 export type Workout = z.infer<typeof workoutSchema>;
 
 export type WorkoutPage = { workouts: Workout[]; nextCursor: string | null };

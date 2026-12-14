@@ -32,7 +32,7 @@ export function createApp(db: Db, config: Config, sendCode: SendCode) {
   // Everything below needs a signed-in user
   app.use('/api/*', async (c, next) => {
     const found = await auth.api.getSession({ headers: c.req.raw.headers });
-    if (!found) throw new HttpError(401, 'Sign in first');
+    if (!found) throw new HttpError(401, 'Primero inicia sesión');
     c.set('userId', found.user.id);
     c.set('email', found.user.email);
     await next();
@@ -75,12 +75,12 @@ export function createApp(db: Db, config: Config, sendCode: SendCode) {
 
   app.route('/api', trainingRoutes(db));
   app.route('/api', foodRoutes(db));
-  app.all('/api/*', () => { throw new HttpError(404, 'Not found'); });
+  app.all('/api/*', () => { throw new HttpError(404, 'No encontrado'); });
 
   app.onError((error, c) => {
     if (error instanceof HttpError) return c.json({ error: error.message }, error.status);
     console.error(error);
-    return c.json({ error: 'Something went wrong on our side. Try again.' }, 500);
+    return c.json({ error: 'Algo falló de nuestro lado. Inténtalo de nuevo.' }, 500);
   });
 
   return app;

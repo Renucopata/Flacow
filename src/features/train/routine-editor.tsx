@@ -19,7 +19,7 @@ export function RoutineEditor() {
   const [params] = useSearchParams();
   const from = params.get('from');
   const { data: routines } = useRoutines();
-  if (!routines) return <SubScreen title="Routine"><Loading /></SubScreen>;
+  if (!routines) return <SubScreen title="Rutina"><Loading /></SubScreen>;
 
   const existing = routines.find((r) => r.id === id);
   const position = Math.max(-1, ...routines.map((r) => r.position)) + 1;
@@ -56,55 +56,55 @@ function Editor({ initial, exists }: { initial: Routine; exists: boolean }) {
     } catch (error) {
       // A brand-new exercise has to reach the server before a routine can use it
       const waiting = items.some((item) => getPending().some((p) => p.data.id === item.exerciseId));
-      if (waiting) toast('A new exercise is still uploading. Try again in a moment.');
+      if (waiting) toast('Un ejercicio nuevo aún se está subiendo. Inténtalo en un momento.');
       else toastError(error);
       setBusy(false);
     }
   }
 
   return (
-    <SubScreen title={exists ? 'Edit routine' : 'New routine'}>
+    <SubScreen title={exists ? 'Editar rutina' : 'Nueva rutina'}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void run(() => saveRoutine({ ...initial, name: name.trim(), exercises: items }), 'Routine saved');
+          void run(() => saveRoutine({ ...initial, name: name.trim(), exercises: items }), 'Rutina guardada');
         }}
       >
-        <TextField label="Name" required maxLength={80} placeholder="Push, Legs, Monday" value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField label="Nombre" required maxLength={80} placeholder="Empuje, Piernas, Lunes" value={name} onChange={(e) => setName(e.target.value)} />
 
-        <SectionTitle>Exercises</SectionTitle>
+        <SectionTitle>Ejercicios</SectionTitle>
         <ul className="grid gap-2.5">
           {items.map((item, i) => {
             const exercise = exerciseById.get(item.exerciseId);
-            const label = exercise?.name ?? 'Exercise';
+            const label = exercise?.name ?? 'Ejercicio';
             return (
               <li key={`${item.exerciseId}-${i}`} className="rounded-md bg-surface py-3 pr-2 pl-4">
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold">{label}</span>
                   <span className="flex">
-                    <IconButton label={`Move ${label} up`} disabled={i === 0} className="disabled:opacity-25" onClick={() => move(i, -1)}><ArrowUp size={20} /></IconButton>
-                    <IconButton label={`Move ${label} down`} disabled={i === items.length - 1} className="disabled:opacity-25" onClick={() => move(i, 1)}><ArrowDown size={20} /></IconButton>
-                    <IconButton label={`Remove ${label}`} onClick={() => setItems((now) => now.toSpliced(i, 1))}><Trash2 size={20} /></IconButton>
+                    <IconButton label={`Subir ${label}`} disabled={i === 0} className="disabled:opacity-25" onClick={() => move(i, -1)}><ArrowUp size={20} /></IconButton>
+                    <IconButton label={`Bajar ${label}`} disabled={i === items.length - 1} className="disabled:opacity-25" onClick={() => move(i, 1)}><ArrowDown size={20} /></IconButton>
+                    <IconButton label={`Quitar ${label}`} onClick={() => setItems((now) => now.toSpliced(i, 1))}><Trash2 size={20} /></IconButton>
                   </span>
                 </div>
                 <div className="mt-1 flex items-center justify-between pr-2">
                   <div className="flex items-center rounded-full bg-muted">
-                    <IconButton label="One set less" disabled={item.sets <= 1} className="disabled:opacity-30" onClick={() => change(i, { sets: item.sets - 1 })}><Minus size={18} /></IconButton>
-                    <span aria-live="polite" className="min-w-14 text-center font-semibold tabular-nums">{item.sets} {item.sets === 1 ? 'set' : 'sets'}</span>
-                    <IconButton label="One set more" disabled={item.sets >= 20} className="disabled:opacity-30" onClick={() => change(i, { sets: item.sets + 1 })}><Plus size={18} /></IconButton>
+                    <IconButton label="Una serie menos" disabled={item.sets <= 1} className="disabled:opacity-30" onClick={() => change(i, { sets: item.sets - 1 })}><Minus size={18} /></IconButton>
+                    <span aria-live="polite" className="min-w-18 text-center font-semibold tabular-nums">{item.sets} {item.sets === 1 ? 'serie' : 'series'}</span>
+                    <IconButton label="Una serie más" disabled={item.sets >= 20} className="disabled:opacity-30" onClick={() => change(i, { sets: item.sets + 1 })}><Plus size={18} /></IconButton>
                   </div>
-                  <Button look="quiet" size="small" aria-label={`Rest after each set of ${label}`} onClick={() => setResting(i)}>
-                    <Timer size={18} />{item.restSeconds ? formatDuration(item.restSeconds) : 'Off'}
+                  <Button look="quiet" size="small" aria-label={`Descanso tras cada serie de ${label}`} onClick={() => setResting(i)}>
+                    <Timer size={18} />{item.restSeconds ? formatDuration(item.restSeconds) : 'No'}
                   </Button>
                 </div>
               </li>
             );
           })}
         </ul>
-        <Button look={items.length ? 'quiet' : 'ink'} className="mt-3 w-full" onClick={() => setPicking(true)}><Plus size={22} />Add exercises</Button>
+        <Button look={items.length ? 'quiet' : 'ink'} className="mt-3 w-full" onClick={() => setPicking(true)}><Plus size={22} />Agregar ejercicios</Button>
 
-        <Button type="submit" className="mt-8 w-full" disabled={busy || !name.trim() || !items.length}>Save routine</Button>
-        {exists && <Button look="plain" size="small" className="mt-3 w-full" onClick={() => setDeleting(true)}>Delete routine</Button>}
+        <Button type="submit" className="mt-8 w-full" disabled={busy || !name.trim() || !items.length}>Guardar rutina</Button>
+        {exists && <Button look="plain" size="small" className="mt-3 w-full" onClick={() => setDeleting(true)}>Eliminar rutina</Button>}
       </form>
 
       {picking && (
@@ -125,9 +125,9 @@ function Editor({ initial, exists }: { initial: Routine; exists: boolean }) {
         />
       )}
       {deleting && (
-        <Sheet title={`Delete ${initial.name}?`} onClose={() => setDeleting(false)}>
-          <p className="mb-5 text-ink-soft">Workouts you did with it stay in your history.</p>
-          <Button look="danger" className="w-full" disabled={busy} onClick={() => void run(() => deleteRoutine(initial.id), 'Routine deleted')}>Delete routine</Button>
+        <Sheet title={`¿Eliminar ${initial.name}?`} onClose={() => setDeleting(false)}>
+          <p className="mb-5 text-ink-soft">Los entrenamientos que hiciste con ella quedan en tu historial.</p>
+          <Button look="danger" className="w-full" disabled={busy} onClick={() => void run(() => deleteRoutine(initial.id), 'Rutina eliminada')}>Eliminar rutina</Button>
         </Sheet>
       )}
     </SubScreen>

@@ -7,9 +7,12 @@ const METRES = { km: 1000, mi: 1609.344, m: 1 } as const;
 
 const round = (n: number, decimals: number) => Math.round(n * 10 ** decimals) / 10 ** decimals;
 
-/** 1234.5 → "1,234.5" */
+/** 12345.5 → "12.345,5" */
 export const formatNumber = (n: number, decimals = 0) =>
-  new Intl.NumberFormat('en', { maximumFractionDigits: decimals }).format(n);
+  new Intl.NumberFormat('es', { maximumFractionDigits: decimals }).format(n);
+
+/** A number the way someone would type it: 62.5 → "62,5" */
+export const typed = (n: number) => String(n).replace('.', ',');
 
 export const kgToUnit = (kg: number, unit: Units['weightUnit']) => round(unit === 'kg' ? kg : kg / KG_PER_LB, 2);
 export const unitToKg = (value: number, unit: Units['weightUnit']) => (unit === 'kg' ? value : value * KG_PER_LB);

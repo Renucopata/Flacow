@@ -48,15 +48,15 @@ export function AddFood() {
   const results = searching ? search(foods, query).slice(0, 40) : [];
 
   return (
-    <SubScreen title={day === today() ? 'Add food' : `Add food, ${dayLabel(day)}`} back="/food">
+    <SubScreen title={day === today() ? 'Agregar comida' : `Agregar comida, ${dayLabel(day).toLowerCase()}`} back="/food">
       <MealChoice value={meal} onChange={setMeal} />
       <input
-        type="search" aria-label="Search foods" placeholder="Search foods" enterKeyHint="search"
+        type="search" aria-label="Buscar alimentos" placeholder="Buscar alimentos" enterKeyHint="search"
         value={query} onChange={(e) => setQuery(e.target.value)} className={`${inputClass} mt-4 min-h-14 text-lg`}
       />
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Button look="quiet" size="medium" onClick={() => setSheet('quick')}>Just calories</Button>
-        <Button look="quiet" size="medium" onClick={() => setSheet('create')}>Create a food</Button>
+        <Button look="quiet" size="medium" onClick={() => setSheet('quick')}>Solo calorías</Button>
+        <Button look="quiet" size="medium" onClick={() => setSheet('create')}>Crear alimento</Button>
       </div>
 
       {!ready && <Loading />}
@@ -64,20 +64,20 @@ export function AddFood() {
         <>
           <ul className="mt-5 divide-y divide-line">{results.map((f) => <FoodRow key={f.id} {...fromFood(f)} />)}</ul>
           {ready && !results.length && (
-            <p className="mt-2 text-ink-soft">No food called "{query.trim()}". Create it once from its label and it stays in your list.</p>
+            <p className="mt-2 text-ink-soft">No hay ningún alimento "{query.trim()}". Créalo una vez con los datos de su etiqueta y queda en tu lista.</p>
           )}
         </>
       ) : (
         <>
           {recent.length > 0 && (
             <>
-              <SectionTitle>Recent</SectionTitle>
+              <SectionTitle>Recientes</SectionTitle>
               <ul className="divide-y divide-line">{recent.map((e) => <FoodRow key={e.id} {...fromRecent(e)} />)}</ul>
             </>
           )}
           {recent.length < 8 && ready && (
             <>
-              <SectionTitle>Common foods</SectionTitle>
+              <SectionTitle>Alimentos comunes</SectionTitle>
               <ul className="divide-y divide-line">
                 {common.map((id) => foodById.get(id)).filter((f) => f !== undefined).map((f) => <FoodRow key={f.id} {...fromFood(f)} />)}
               </ul>
@@ -106,7 +106,7 @@ function FoodRow({ name, detail, kcal, add, open }: Row) {
   return (
     <li className="flex min-h-16 items-center gap-2">
       {open ? <button type="button" onClick={open} className="min-h-16 min-w-0 flex-1 text-left">{text}</button> : <div className="min-w-0 flex-1">{text}</div>}
-      <IconButton label={`Add ${name}`} className="bg-ink text-primary active:opacity-85" onClick={add}><Plus size={22} strokeWidth={2.5} /></IconButton>
+      <IconButton label={`Agregar ${name}`} className="bg-ink text-primary active:opacity-85" onClick={add}><Plus size={22} strokeWidth={2.5} /></IconButton>
     </li>
   );
 }

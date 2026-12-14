@@ -9,7 +9,7 @@ export const toast = (text: string, action?: Toast['action']) =>
   useToast.setState({ toast: { key: Date.now(), text, action } });
 
 /** For errors nobody else handles: shows the reason. */
-export const toastError = (error: unknown) => toast(error instanceof Error ? error.message : 'Something went wrong. Try again.');
+export const toastError = (error: unknown) => toast(error instanceof Error ? error.message : 'Algo salió mal. Inténtalo de nuevo.');
 
 export function Toaster() {
   const current = useToast((s) => s.toast);

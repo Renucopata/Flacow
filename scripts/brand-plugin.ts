@@ -41,6 +41,7 @@ export const manifest = {
   name: brand.name,
   short_name: brand.name,
   description: brand.description,
+  lang: 'es',
   display: 'standalone',
   orientation: 'portrait',
   start_url: '/',

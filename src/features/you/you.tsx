@@ -40,41 +40,41 @@ export function You({ email }: { email: string }) {
       </Hero>
       <main className="grid gap-6 px-5 pt-7">
         <div className="grid grid-cols-2 gap-4">
-          <Choice label="Weight in" value={profile.weightUnit} onChange={(weightUnit) => void save({ weightUnit })} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
-          <Choice label="Distance in" value={profile.distanceUnit} onChange={(distanceUnit) => void save({ distanceUnit })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} />
+          <Choice label="Peso en" value={profile.weightUnit} onChange={(weightUnit) => void save({ weightUnit })} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
+          <Choice label="Distancia en" value={profile.distanceUnit} onChange={(distanceUnit) => void save({ distanceUnit })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} />
         </div>
         <div className="divide-y divide-line rounded-md bg-surface px-5">
-          <Row label="Name" value={profile.name} onClick={() => setSheet('name')} />
-          <Row label="Daily target" value={profile.kcalTarget === null ? 'Not set' : `${formatNumber(profile.kcalTarget)} kcal`} onClick={() => setSheet('targets')} />
+          <Row label="Nombre" value={profile.name} onClick={() => setSheet('name')} />
+          <Row label="Objetivo diario" value={profile.kcalTarget === null ? 'Sin definir' : `${formatNumber(profile.kcalTarget)} kcal`} onClick={() => setSheet('targets')} />
         </div>
         <div className="grid gap-2">
-          <Button look="quiet" onClick={() => (unfinished ? setSheet('out') : void leave(signOut))} disabled={busy}>Sign out</Button>
-          <Button look="plain" size="small" onClick={() => setSheet('delete')}>Delete my account</Button>
+          <Button look="quiet" onClick={() => (unfinished ? setSheet('out') : void leave(signOut))} disabled={busy}>Cerrar sesión</Button>
+          <Button look="plain" size="small" onClick={() => setSheet('delete')}>Eliminar mi cuenta</Button>
         </div>
       </main>
 
       {sheet === 'targets' && <TargetsSheet onClose={close} />}
       {sheet === 'name' && (
-        <Sheet title="Your name" onClose={close}>
+        <Sheet title="Tu nombre" onClose={close}>
           <form onSubmit={(e) => { e.preventDefault(); void save({ name: name.trim() }); close(); }} className="grid gap-5">
-            <TextField label="Name" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
-            <Button type="submit" disabled={!name.trim()}>Save name</Button>
+            <TextField label="Nombre" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+            <Button type="submit" disabled={!name.trim()}>Guardar nombre</Button>
           </form>
         </Sheet>
       )}
       {sheet === 'out' && (
-        <Sheet title="You have unfinished business" onClose={close}>
+        <Sheet title="Te queda algo pendiente" onClose={close}>
           <p className="mb-5">
-            {active ? `"${active.name}" is still running. ` : ''}{waiting > 0 ? 'Some of your training has not uploaded yet. ' : ''}
-            It stays on this phone and comes back when you sign in here again.
+            {active ? `"${active.name}" sigue en marcha. ` : ''}{waiting > 0 ? 'Parte de tu entrenamiento aún no se subió. ' : ''}
+            Se queda en este teléfono y vuelve cuando entres aquí otra vez.
           </p>
-          <Button look="ink" className="w-full" disabled={busy} onClick={() => void leave(signOut)}>Sign out anyway</Button>
+          <Button look="ink" className="w-full" disabled={busy} onClick={() => void leave(signOut)}>Cerrar sesión igual</Button>
         </Sheet>
       )}
       {sheet === 'delete' && (
-        <Sheet title="Delete your account?" onClose={close}>
-          <p className="mb-5">All your workouts, routines and food are erased for good. This can't be undone.</p>
-          <Button look="danger" className="w-full" disabled={busy} onClick={() => void leave(async () => { await deleteAccount(); toast('Account deleted'); })}>Delete everything</Button>
+        <Sheet title="¿Eliminar tu cuenta?" onClose={close}>
+          <p className="mb-5">Se borran para siempre tus entrenamientos, rutinas y comidas. No se puede deshacer.</p>
+          <Button look="danger" className="w-full" disabled={busy} onClick={() => void leave(async () => { await deleteAccount(); toast('Cuenta eliminada'); })}>Eliminar todo</Button>
         </Sheet>
       )}
     </>

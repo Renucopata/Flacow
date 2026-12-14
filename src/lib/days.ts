@@ -1,3 +1,6 @@
+// Latin American Spanish: the week reads L M M J V S D
+const LOCALE = 'es-419';
+
 /** Calendar days as "2026-01-31", always in the phone's own time zone. */
 
 export function toDay(date: Date): string {
@@ -24,15 +27,16 @@ export function weekOf(day: string): string[] {
 
 export function dayLabel(day: string): string {
   const now = today();
-  if (day === now) return 'Today';
-  if (day === addDays(now, -1)) return 'Yesterday';
-  if (day === addDays(now, 1)) return 'Tomorrow';
+  if (day === now) return 'Hoy';
+  if (day === addDays(now, -1)) return 'Ayer';
+  if (day === addDays(now, 1)) return 'Mañana';
   const date = fromDay(day);
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString('en-GB', {
+  const text = date.toLocaleDateString(LOCALE, {
     weekday: 'short', day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric',
   });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export const weekdayLetter = (day: string) => fromDay(day).toLocaleDateString('en-GB', { weekday: 'narrow' });
-export const weekdayName = (day: string) => fromDay(day).toLocaleDateString('en-GB', { weekday: 'long' });
+export const weekdayLetter = (day: string) => fromDay(day).toLocaleDateString(LOCALE, { weekday: 'narrow' });
+export const weekdayName = (day: string) => fromDay(day).toLocaleDateString(LOCALE, { weekday: 'long' });

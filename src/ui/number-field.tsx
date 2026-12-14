@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type Ref } from 'react';
-import { formatDuration, parseDecimal, parseDuration, typeDuration } from '../lib/units.ts';
+import { formatDuration, parseDecimal, parseDuration, typed, typeDuration } from '../lib/units.ts';
 
 type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'type' | 'max' | 'ref'> & {
   value: number | null;
@@ -11,7 +11,7 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'type' | 'max'
 };
 
 const show = (value: number | null, format: Props['format']) =>
-  value === null ? '' : format === 'duration' ? formatDuration(value) : String(value);
+  value === null ? '' : format === 'duration' ? formatDuration(value) : typed(value);
 
 /** Opens the number pad, selects what is there so typing replaces it, and takes "62.5" or "62,5". */
 export function NumberField({ value, onChange, max, format = 'decimal', onFocus, onBlur, ...rest }: Props) {
@@ -38,10 +38,10 @@ export function NumberField({ value, onChange, max, format = 'decimal', onFocus,
       }}
       onChange={(e) => {
         const text = e.target.value;
-        const typed = format === 'duration' ? typeDuration(text) : format === 'whole' ? text.replace(/\D/g, '') : text.replace(/[^\d.,]/g, '');
-        const parsed = format === 'duration' ? parseDuration(typed) : parseDecimal(typed);
+        const next = format === 'duration' ? typeDuration(text) : format === 'whole' ? text.replace(/\D/g, '') : text.replace(/[^\d.,]/g, '');
+        const parsed = format === 'duration' ? parseDuration(next) : parseDecimal(next);
         const tooBig = parsed !== null && parsed > max;
-        setDraft(tooBig ? show(max, format) : typed);
+        setDraft(tooBig ? show(max, format) : next);
         onChange(tooBig ? max : parsed);
       }}
       {...rest}

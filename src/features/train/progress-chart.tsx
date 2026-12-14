@@ -53,7 +53,7 @@ export function ProgressChart({ label, points, format, duration }: {
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`} role="img" className="block w-full touch-pan-y"
-        aria-label={`${label}: from ${format(values[0]!)} to ${format(values.at(-1)!)} over ${points.length} workouts`}
+        aria-label={`${label}: de ${format(values[0]!)} a ${format(values.at(-1)!)} en ${points.length} entrenamientos`}
         onPointerDown={pick} onPointerMove={pick} onPointerLeave={() => setPicked(null)}
       >
         {lines.map((v) => (
